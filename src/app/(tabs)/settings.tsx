@@ -1,7 +1,7 @@
 // App settings route for user-facing preferences.
 // Currently lets the user change the theme used across marketplace screens.
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
+import React, { useState } from "react";
 import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -18,6 +18,10 @@ export default function SettingsScreen() {
   const theme = useTheme();
   const { preference, toggleTheme } = useThemePreference();
   const isDark = preference === "dark";
+
+  // notifications
+  const [msgNoti, setMsgNoti] = useState(true);
+  const [reviewNoti, setReviewNoti] = useState(true);
 
   return (
     <ScrollView
@@ -54,6 +58,56 @@ export default function SettingsScreen() {
           accessibilityLabel="Toggle dark mode"
         />
       </View>
+      <View 
+        style={[
+          styles.notificationSection,
+          {
+            backgroundColor: theme.backgroundElement,
+            borderColor: theme.backgroundSelected,
+          },
+        ]}
+      >
+        <View style={styles.sectionHeading}>
+          <Ionicons 
+            name="notifications-outline" 
+            size={22} 
+            color={theme.text}
+          />
+          <Text style={[styles.sectionName, { color: theme.text }]}>
+            Notifications
+          </Text>
+        </View>
+        <View style={styles.row}>
+          <View style={styles.rowCopy}>
+            <Text style={[styles.rowTitle, { color: theme.text }]}>
+              Messages
+            </Text>
+            <Text style={[styles.rowSubtitle, { color: theme.textSecondary }]}>
+              Notified when new messages are received
+            </Text>
+          </View>
+          <Switch
+            value={msgNoti}
+            onValueChange={setMsgNoti}
+            accessibilityLabel="Message notifications"
+          />
+        </View>
+        <View style={styles.row}>
+          <View style={styles.rowCopy}>
+            <Text style={[styles.rowTitle, { color: theme.text }]}>
+              Reviews
+            </Text>
+            <Text style={[styles.rowSubtitle, { color: theme.textSecondary }]}>
+              Notified when new review is received
+            </Text>
+          </View>
+          <Switch
+            value={reviewNoti}
+            onValueChange={setReviewNoti}
+            accessibilityLabel="Review notifications"
+          />
+        </View>
+      </View>
     </ScrollView>
   );
 }
@@ -87,5 +141,20 @@ const styles = StyleSheet.create({
   },
   rowSubtitle: {
     fontSize: 13,
+  },
+  notifcationSection: {
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: Spacing.three,
+    gap: Spacing.three,
+  },
+  sectionHeading: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.two,
+  },
+  sectionName: {
+    fontSize: 19,
+    fontWeight: "700",
   },
 });
