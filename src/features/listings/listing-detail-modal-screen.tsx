@@ -424,16 +424,16 @@ export default function ListingDetailModalScreen() {
                           styles.secondaryAction,
                           {
                             borderColor: theme.primary,
-                            backgroundColor: theme.backgroundElement,
+                            backgroundColor: theme.primary,
                           },
                         ]}
                       >
                         <Ionicons
                           name={listing.sold ? "refresh-outline" : "checkmark-circle-outline"}
                           size={18}
-                          color={theme.primary}
+                          color={theme.textLight}
                         />
-                        <Text style={[styles.actionText, { color: theme.primary }]}>
+                        <Text style={[styles.actionText, { color: theme.textLight }]}>
                           {listing.sold ? "Mark Available" : "Mark Sold"}
                         </Text>
                       </Pressable>
@@ -443,13 +443,13 @@ export default function ListingDetailModalScreen() {
                         style={[
                           styles.secondaryAction,
                           {
-                            borderColor: theme.backgroundSelected,
-                            backgroundColor: theme.backgroundElement,
+                            borderColor: theme.accentDark,
+                            backgroundColor: theme.accentDark,
                           },
                         ]}
                       >
-                        <Ionicons name="trash-outline" size={18} color={theme.accentDark} />
-                        <Text style={[styles.actionText, { color: theme.accentDark }]}>
+                        <Ionicons name="trash-outline" size={18} color={theme.textLight} />
+                        <Text style={[styles.actionText, { color: theme.textLight }]}>
                           Delete
                         </Text>
                       </Pressable>
@@ -461,7 +461,7 @@ export default function ListingDetailModalScreen() {
                     style={[
                       styles.secondaryAction,
                       {
-                        borderColor: theme.backgroundSelected,
+                        borderColor: theme.backgroundElement,
                         backgroundColor: theme.backgroundElement,
                       },
                     ]}
