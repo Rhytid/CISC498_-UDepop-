@@ -192,7 +192,22 @@ export const update = mutation({
       searchText: buildSearchText(fields),
       updatedAt: Date.now(),
     });
-    // Future bookmark events can resolve subscribers through saved.by_listing here.
+    if (fields.price < listing.price) {
+      const saves = await ctx.db.query("saved")
+        .withIndex("by_listing", (q) => q.eq("listingId", id)).collect();
+      for (const save of saves) {
+        if (save.userId !== user._id) {
+          await notify(ctx, {
+            userId: save.userId,
+            actorId: user._id,
+            type: "price_drop",
+            body: `Price dropped on "${listing.title}" to $${fields.price.toFixed(2)}.`,
+            snippet: `$${listing.price.toFixed(2)} → $${fields.price.toFixed(2)}`,
+            listingId: listing._id,
+          });
+        }
+      }
+    }
     return await ctx.db.get(id);
   },
 });
@@ -233,7 +248,7 @@ export const markSold = mutation({
     await ctx.db.patch(args.id, { sold: args.sold, updatedAt: Date.now() });
 
     // When an item sells, let everyone who saved it know.
-    if (args.sold) {
+    if (args.sold && !listing.sold) {
       const saves = await ctx.db
         .query("saved")
         .withIndex("by_listing", (q) => q.eq("listingId", args.id))
@@ -242,6 +257,7 @@ export const markSold = mutation({
         if (save.userId !== user._id) {
           await notify(ctx, {
             userId: save.userId,
+            actorId: user._id,
             type: "sold",
             body: `"${listing.title}" was just marked as sold.`,
             listingId: listing._id,
