@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   rowSubtitle: {
     fontSize: 13,
   },
-  notifcationSection: {
+  notificationSection: {
     borderWidth: 1,
     borderRadius: 12,
     padding: Spacing.three,
