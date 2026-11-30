@@ -90,6 +90,8 @@ export const list = query({
                     firstName: seller.firstName,
                     lastName: seller.lastName,
                     profilePicture: seller.profilePicture,
+                    location: seller.location,
+                    dateJoined: seller.dateJoined,
                   },
           },
         };
