@@ -36,6 +36,9 @@ export default defineSchema({
     // Soft-delete marker used by markSold (keeps sold items out of `list`).
     sold: v.boolean(),
 
+    //Replace this with the actual call
+    followingOnly: v.optional(v.any()),
+
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -65,8 +68,8 @@ export default defineSchema({
     unreadCount: v.number(),
     unreadCountA: v.optional(v.number()),
     unreadCountB: v.optional(v.number()),
-
-    archived: v.boolean(),
+    archivedbyA: v.optional(v.boolean()),
+    archivedbyB: v.optional(v.boolean()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -106,6 +109,11 @@ export default defineSchema({
     listingId: v.optional(v.id("listings")),
     conversationId: v.optional(v.id("conversations")),
     read: v.boolean(),
+    readAt: v.optional(v.number()),
     createdAt: v.number(),
+    //Making these optionl because we're working on same server
+    actorId: v.optional(v.id("users")),
+    snippet: v.optional(v.any()),
+    targetPath: v.optional(v.any()),
   }).index("by_user_createdAt", ["userId", "createdAt"]),
 });

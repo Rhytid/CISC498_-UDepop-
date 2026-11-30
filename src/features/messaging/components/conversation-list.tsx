@@ -12,9 +12,9 @@ import {
 } from "react-native";
 
 import { useTheme } from "@/shared/hooks/use-theme";
+import type { Conversation } from "../types";
 import { ConversationCard } from "./conversation-card";
 import { ConversationSearch } from "./conversation-search";
-import type { Conversation } from "../types";
 
 export function ConversationList({
   conversations,
@@ -62,7 +62,10 @@ export function ConversationList({
       style={[
         styles.container,
         isMobile && styles.mobileContainer,
-        { backgroundColor: theme.background, borderColor: theme.backgroundSelected },
+        {
+          backgroundColor: theme.background,
+          borderColor: theme.backgroundSelected,
+        },
       ]}
     >
       <View style={styles.heading}>
@@ -77,7 +80,10 @@ export function ConversationList({
           accessibilityLabel="Refresh conversations"
           disabled={refreshing}
           onPress={onRefresh}
-          style={({ pressed }) => [styles.refreshButton, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.refreshButton,
+            pressed && styles.pressed,
+          ]}
         >
           {refreshing ? (
             <ActivityIndicator size="small" color={theme.textSecondary} />
@@ -130,6 +136,7 @@ export function ConversationList({
           renderItem={({ item }) => (
             <ConversationCard
               conversation={item}
+
               selected={item._id === selectedId}
               photoUrls={photoUrls}
               onPress={() => onSelect(item._id)}
@@ -148,7 +155,10 @@ function ConversationSkeletons() {
   const theme = useTheme();
 
   return (
-    <View accessibilityLabel="Loading conversations" style={styles.skeletonList}>
+    <View
+      accessibilityLabel="Loading conversations"
+      style={styles.skeletonList}
+    >
       {[0, 1, 2, 3].map((item) => (
         <View key={item} style={styles.skeletonRow}>
           <View

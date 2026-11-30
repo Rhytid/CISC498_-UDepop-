@@ -18,15 +18,32 @@ async function summarize(
 ) {
   const otherId =
     conversation.userA === meId ? conversation.userB : conversation.userA;
-  const { unreadCountA, unreadCountB, ...conversationData } = conversation;
+  const {
+    unreadCountA,
+    unreadCountB,
+    archivedbyA,
+    archivedbyB,
+    ...conversationData
+  } = conversation;
+  const isA = conversation.userA === meId;
   const [other, listing] = await Promise.all([
     ctx.db.get(otherId),
     ctx.db.get(conversation.listingId),
   ]);
   return {
-    ...conversationData,
+    _id: conversation._id,
+    _creationTime: conversation._creationTime,
+    userA: conversation.userA,
+    userB: conversation.userB,
+    listingId: conversation.listingId,
+    lastMessage: conversation.lastMessage,
+
+    createdAt: conversation.createdAt,
+    updatedAt: conversation.updatedAt,
+    archivedForMe:
+      (isA ? conversation.archivedbyA : conversation.archivedbyB) ?? false,
     unreadCount:
-      (conversation.userA === meId ? unreadCountA : unreadCountB) ?? 0,
+      (isA ? conversation.unreadCountA : conversation.unreadCountB) ?? 0,
     otherUser:
       other === null
         ? null
@@ -71,7 +88,11 @@ export const list = query({
     ]);
 
     const conversations = [...asA, ...asB]
-      .filter((conversation) => conversation.lastMessage)
+      .filter((c) => {
+        const archivedForMe =
+          c.userA === me._id ? c.archivedbyA : c.archivedbyB;
+        return c.lastMessage && !archivedForMe;
+      })
       .sort((a, b) => b.updatedAt - a.updatedAt);
 
     return await Promise.all(
@@ -201,7 +222,12 @@ export const archive = mutation({
     if (conversation.userA !== me._id && conversation.userB !== me._id) {
       throw new Error("You are not a participant in this conversation");
     }
-    await ctx.db.patch(args.id, { archived: true });
+    await ctx.db.patch(
+      args.id,
+      conversation.userA === me._id
+        ? { archivedbyA: true }
+        : { archivedbyB: true },
+    );
     return await ctx.db.get(args.id);
   },
 });
@@ -212,12 +238,20 @@ export const unarchive = mutation({
     const me = await requireUser(ctx);
     const conversation = await ctx.db.get(args.id);
     if (conversation === null) {
+      throw new Error("asdas");
+    }
+    if (conversation === null) {
       throw new Error("Conversation not found");
     }
     if (conversation.userA !== me._id && conversation.userB !== me._id) {
       throw new Error("You are not a participant in this conversation");
     }
-    await ctx.db.patch(args.id, { archived: false });
+    await ctx.db.patch(
+      args.id,
+      conversation.userA === me._id
+        ? { archivedbyA: false }
+        : { archivedbyB: false },
+    );
     return await ctx.db.get(args.id);
   },
 });
