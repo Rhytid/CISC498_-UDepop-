@@ -35,6 +35,7 @@ export function ListingDetailsContent({
   sellerRating,
   sellerReviewCount,
   sellerListingCount,
+  onSellerPress,
 }: {
   listing: SavedListing | ListingDetailsData;
   photoUrls?: Record<string, string | null>;
@@ -44,6 +45,7 @@ export function ListingDetailsContent({
   sellerRating?: number | null;
   sellerReviewCount?: number;
   sellerListingCount?: number;
+  onSellerPress?: (sellerId: Id<"users">) => void;
 }) {
   const theme = useTheme();
 
@@ -99,10 +101,13 @@ export function ListingDetailsContent({
           disabled={!listing.seller?._id}
           onPress={() => {
             if (listing.seller?._id) {
-              router.push({
-                pathname: "/a-user",
-                params: { id: listing.seller._id },
-              });
+              if (onSellerPress) onSellerPress(listing.seller._id);
+              else {
+                router.push({
+                  pathname: "/a-user",
+                  params: { id: listing.seller._id },
+                });
+              }
             }
           }}
           style={({ pressed }) => [styles.sellerLink, pressed && styles.pressed]}

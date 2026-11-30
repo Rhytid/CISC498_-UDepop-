@@ -187,7 +187,7 @@ export default function ListingDetailModalScreen() {
     try {
       await markSold({ id: listing._id, sold });
       if (sold) {
-        router.push({
+        router.replace({
           pathname: "/selectuserreview",
           params: { listingId: listing._id },
         });
@@ -320,14 +320,14 @@ export default function ListingDetailModalScreen() {
             styles.modal,
             {
               backgroundColor: theme.background,
-              borderColor: theme.backgroundSelected,
+              borderColor: theme.backgroundElement,
               width: isDesktop ? "94%" : "100%",
               height: isDesktop ? "90%" : "100%",
               borderRadius: isDesktop ? 18 : 0,
             },
           ]}
         >
-          <View style={[styles.header, { borderBottomColor: theme.backgroundSelected }]}>
+          <View style={[styles.header, { borderBottomColor: theme.backgroundElement }]}>
             <Text
               numberOfLines={1}
               style={[styles.headerTitle, { color: theme.text }]}
@@ -351,7 +351,7 @@ export default function ListingDetailModalScreen() {
           {listing === undefined ? (
             <View style={styles.center}>
               <ActivityIndicator color={theme.primary} />
-              <Text style={{ color: theme.textSecondary }}>Loading listing…</Text>
+              <Text style={{ color: theme.text }}>Loading listing…</Text>
             </View>
           ) : listing === null ? (
             <View style={styles.center}>
@@ -388,6 +388,12 @@ export default function ListingDetailModalScreen() {
                   photoUrls={photoUrls ?? undefined}
                   showGallery={false}
                   sellerAction={sellerAction}
+                  onSellerPress={(sellerId) =>
+                    router.replace({
+                      pathname: "/a-user",
+                      params: { id: sellerId },
+                    })
+                  }
                   sellerRating={rating?.count ? rating.average : null}
                   sellerReviewCount={rating?.count}
                   sellerListingCount={sellerListings?.length}
@@ -397,6 +403,7 @@ export default function ListingDetailModalScreen() {
                   {!isOwner ? (
                     <MessageButton
                       listingId={listing._id}
+                      replace
                       style={[
                         styles.primaryAction,
                         { backgroundColor: theme.primary },
@@ -409,7 +416,7 @@ export default function ListingDetailModalScreen() {
                     </MessageButton>
                   ) : (
                     <>
-                      <EditListingButton listingId={listing._id} />
+                      <EditListingButton listingId={listing._id} replace />
                       <Pressable
                         accessibilityRole="button"
                         onPress={() => void toggleSold()}
