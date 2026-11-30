@@ -38,6 +38,19 @@ export const summary = query({
   },
 });
 
+export const followingIds = query({
+  args: {},
+  handler: async (ctx) => {
+    const me = await getCurrentUser(ctx);
+    if (me === null) return [];
+    const follows = await ctx.db
+      .query("follows")
+      .withIndex("by_follower", (q) => q.eq("followerId", me._id))
+      .collect();
+    return follows.map((follow) => follow.followingId);
+  },
+});
+
 export const follow = mutation({
   args: { userId: v.id("users") },
   handler: async (ctx, args) => {

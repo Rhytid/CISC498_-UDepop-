@@ -88,7 +88,7 @@ export async function notify(
   args: {
     userId: Id<"users">;
     actorId?: Id<"users">;
-    type: "message" | "review" | "price_drop" | "sold" | "follow";
+    type: "message" | "review" | "price_drop" | "sold" | "follow" | "NEW_LISTING";
     body: string;
     snippet?: string;
     listingId?: Id<"listings">;

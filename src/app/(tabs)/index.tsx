@@ -1,6 +1,7 @@
 // Marketplace home route: presents searchable listings and entry points to browse.
 // It combines listing data with shared search and card components.
 import * as Device from "expo-device";
+import { router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
 	Animated,
@@ -19,7 +20,6 @@ import { ThemedText } from "@/shared/ui/themed-text";
 import { api } from "@convex/_generated/api";
 import { useQuery } from "convex/react";
 
-import itemData from "@/data/itemData.json";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 
@@ -44,7 +44,6 @@ function getDevMenuHint() {
 }
 
 export default function HomeScreen() {
-	const itemList = useQuery(api.listings.list, {});
 	const rotatingWords = ["outfit.", "book.", "hobby.", "couch."];
 	const [rotatingWordIndex, setRotatingWordIndex] = useState(0);
 	const slideAnim = useRef(new Animated.Value(0)).current;
@@ -54,14 +53,14 @@ export default function HomeScreen() {
 		{ name: "Junior", icon: "book" },
 		{ name: "Senior", icon: "school" },
 	] as const;
-	const items = Object.values(itemData).flat();
 	const [search, setSearch] = React.useState("");
 	const me = useQuery(api.users.getMe);
 	const currentUserId = me?._id; //undefined while loading
 	const scrollRef = useRef<ScrollView>(null);
 	const listingsPos = useRef(0);
 	const [filteredYear, setFilteredYear] = useState<string | "">("");
-	const result = useQuery(api.listings.list, {});
+	const [followingOnly, setFollowingOnly] = useState(false);
+	const result = useQuery(api.listings.list, { followingOnly });
 	const theme = useTheme();
 
 	useEffect(() => {
@@ -170,6 +169,48 @@ export default function HomeScreen() {
 					/>
 				</View>
 			</View>
+			<View style={{ marginHorizontal: 16, marginTop: 12 }}>
+				{me === null ? (
+					<Text style={{ color: theme.textSecondary }}>
+						Sign in to see listings from sellers you follow.
+					</Text>
+				) : me ? (
+					<View style={{ flexDirection: "row", gap: 8 }}>
+						{[
+							{ label: "All listings", value: false },
+							{ label: "Following", value: true },
+						].map((filter) => (
+							<Pressable
+								key={filter.label}
+								accessibilityRole="button"
+								accessibilityState={{ selected: followingOnly === filter.value }}
+								onPress={() => setFollowingOnly(filter.value)}
+								style={{
+									paddingHorizontal: 16,
+									paddingVertical: 10,
+									borderRadius: 20,
+									backgroundColor:
+										followingOnly === filter.value
+											? theme.primary
+											: theme.backgroundElement,
+								}}
+							>
+								<Text
+									style={{
+										color:
+											followingOnly === filter.value
+												? theme.textLight
+												: theme.text,
+										fontWeight: "700",
+									}}
+								>
+									{filter.label}
+								</Text>
+							</Pressable>
+						))}
+					</View>
+				) : null}
+			</View>
 			{/* End Banner & Search Code */}
 
 			{/* Category Buttons */}
@@ -215,13 +256,37 @@ export default function HomeScreen() {
 				<Text style={styles.bannerText}>Listings:</Text>
 			</View>
 			<View style={styles.itemContainer}>
-				{filteredListings.map((item) => (
-					<ItemCard
-						key={item._id}
-						listing={item}
-						currentUserId={currentUserId}
-					/>
-				))}
+				{followingOnly && filteredListings.length === 0 ? (
+					<View style={{ alignItems: "center", gap: 12, padding: 24 }}>
+						<Text style={{ color: theme.textSecondary, textAlign: "center" }}>
+							{result.followedSellerCount === 0
+								? "You’re not following anyone yet."
+								: "The sellers you follow don’t have any active listings right now."}
+						</Text>
+						<Pressable
+							accessibilityRole="button"
+							onPress={() => router.push("/all-users")}
+							style={{
+								backgroundColor: theme.primary,
+								borderRadius: 10,
+								paddingHorizontal: 16,
+								paddingVertical: 10,
+							}}
+						>
+							<Text style={{ color: theme.textLight, fontWeight: "700" }}>
+								Discover sellers
+							</Text>
+						</Pressable>
+					</View>
+				) : (
+					filteredListings.map((item) => (
+						<ItemCard
+							key={item._id}
+							listing={item}
+							currentUserId={currentUserId}
+						/>
+					))
+				)}
 			</View>
 		</ScrollView>
 	);

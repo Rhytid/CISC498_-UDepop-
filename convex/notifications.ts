@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query } from "./_generated/server";
 import { getCurrentUser, requireUser } from "./lib";
 
 // Current user's notifications, newest first (null when not authenticated).
@@ -25,7 +25,10 @@ export const list = query({
         username: actor.username,
         profilePicture: actor.profilePicture,
       } : null;
-      const image = actorProfile?.profilePicture || listing?.photos[0] || null;
+      const listingImage = listing?.photos[0] ?? null;
+      const image = notification.type === "NEW_LISTING"
+        ? listingImage || actorProfile?.profilePicture || null
+        : actorProfile?.profilePicture || listingImage;
       const imageUrl = image && !image.startsWith("http://") && !image.startsWith("https://")
         ? await ctx.storage.getUrl(image)
         : image;
@@ -36,6 +39,37 @@ export const list = query({
         imageUrl,
       };
     }));
+  },
+});
+
+export const fanOutNewListing = internalMutation({
+  args: { listingId: v.id("listings") },
+  handler: async (ctx, args) => {
+    const listing = await ctx.db.get(args.listingId);
+    if (listing === null || listing.sold) return { created: 0 };
+
+    const followers = await ctx.db
+      .query("follows")
+      .withIndex("by_following", (q) => q.eq("followingId", listing.ownerId))
+      .collect();
+    const recipients = followers.filter((follow) => follow.followerId !== listing.ownerId);
+
+    await Promise.all(
+      recipients.map((follow) =>
+        ctx.db.insert("notifications", {
+          userId: follow.followerId,
+          actorId: listing.ownerId,
+          type: "NEW_LISTING",
+          body: "A seller you follow published a new listing.",
+          snippet: listing.title,
+          listingId: listing._id,
+          entityId: listing._id,
+          read: false,
+          createdAt: Date.now(),
+        }),
+      ),
+    );
+    return { created: recipients.length };
   },
 });
 

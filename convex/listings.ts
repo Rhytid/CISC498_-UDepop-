@@ -1,6 +1,7 @@
 import { v } from "convex/values";
+import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
-import { notify, requireUser } from "./lib";
+import { getCurrentUser, notify, requireUser } from "./lib";
 
 // Fields a client may write when creating/editing a listing. Owner, sold flag
 // and timestamps are derived server-side.
@@ -30,7 +31,7 @@ export const create = mutation({
   args: listingInput,
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
-    return await ctx.db.insert("listings", {
+    const listingId = await ctx.db.insert("listings", {
       ownerId: user._id,
       title: args.title,
       description: args.description,
@@ -44,6 +45,10 @@ export const create = mutation({
       createdAt: Date.now(),
       updatedAt: Date.now(),
     });
+    await ctx.scheduler.runAfter(0, internal.notifications.fanOutNewListing, {
+      listingId,
+    });
+    return listingId;
   },
 });
 
@@ -54,6 +59,7 @@ export const list = query({
     minPrice: v.optional(v.number()),
     maxPrice: v.optional(v.number()),
     includeSold: v.optional(v.boolean()),
+    followingOnly: v.optional(v.boolean()),
     paginationOpts: v.optional(
       v.object({ numItems: v.number(), cursor: v.union(v.string(), v.null()) }),
     ),
@@ -64,6 +70,78 @@ export const list = query({
       cursor: null,
     };
     const includeSold = args.includeSold ?? false;
+
+    if (args.followingOnly) {
+      const user = await getCurrentUser(ctx);
+      if (user === null) {
+        return {
+          page: [],
+          isDone: true,
+          continueCursor: "0",
+          followedSellerCount: 0,
+        };
+      }
+
+      const follows = await ctx.db
+        .query("follows")
+        .withIndex("by_follower", (q) => q.eq("followerId", user._id))
+        .collect();
+      const followedListings = await Promise.all(
+        follows.map(async ({ followingId }) => {
+          const base = args.searchText
+            ? ctx.db
+                .query("listings")
+                .withSearchIndex("search_listings", (q) =>
+                  q.search("searchText", args.searchText as string).eq("sold", false),
+                )
+                .filter((q) => q.eq(q.field("ownerId"), followingId))
+            : ctx.db
+                .query("listings")
+                .withIndex("by_owner_createdAt", (q) =>
+                  q.eq("ownerId", followingId),
+                )
+                .order("desc");
+
+          return await base
+            .filter((q) => {
+              const conditions = [
+                q.eq(q.field("sold"), false),
+                q.eq(q.field("ownerId"), followingId),
+              ];
+              if (args.category !== undefined) {
+                conditions.push(q.eq(q.field("category"), args.category));
+              }
+              if (args.minPrice !== undefined) {
+                conditions.push(q.gte(q.field("price"), args.minPrice));
+              }
+              if (args.maxPrice !== undefined) {
+                conditions.push(q.lte(q.field("price"), args.maxPrice));
+              }
+              return q.and(...conditions);
+            })
+            .collect();
+        }),
+      );
+      const listings = followedListings
+        .flat()
+        .sort(
+          (a, b) =>
+            b.createdAt - a.createdAt || b._id.localeCompare(a._id),
+        );
+      const cursor = paginationOpts.cursor;
+      const start = cursor === null ? 0 : Number(cursor);
+      if (!Number.isSafeInteger(start) || start < 0) {
+        throw new Error("Invalid listings pagination cursor");
+      }
+      const end = start + paginationOpts.numItems;
+
+      return {
+        page: listings.slice(start, end),
+        isDone: end >= listings.length,
+        continueCursor: String(end),
+        followedSellerCount: follows.length,
+      };
+    }
 
     const base = args.searchText
       ? ctx.db
@@ -78,7 +156,7 @@ export const list = query({
             .withIndex("by_sold_createdAt", (q) => q.eq("sold", false))
             .order("desc");
 
-    return await base
+    const results = await base
       .filter((q) => {
         const conditions = [];
         if (args.category !== undefined) {
@@ -99,6 +177,7 @@ export const list = query({
         return q.and(...conditions);
       })
       .paginate(paginationOpts);
+    return { ...results, followedSellerCount: 0 };
   },
 });
 export const listBuyerCandidates = query({
@@ -246,6 +325,13 @@ export const markSold = mutation({
     }
 
     await ctx.db.patch(args.id, { sold: args.sold, updatedAt: Date.now() });
+    if (listing.sold && !args.sold) {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.notifications.fanOutNewListing,
+        { listingId: listing._id },
+      );
+    }
 
     // When an item sells, let everyone who saved it know.
     if (args.sold && !listing.sold) {
