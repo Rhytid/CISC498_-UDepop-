@@ -101,11 +101,18 @@ export default defineSchema({
 
   notifications: defineTable({
     userId: v.id("users"), // recipient
-    type: v.string(), // "message" | "review" | "sold"
+    actorId: v.optional(v.id("users")),
+    type: v.string(), // "message" | "review" | "price_drop" | "sold"
     body: v.string(),
+    snippet: v.optional(v.string()),
     listingId: v.optional(v.id("listings")),
     conversationId: v.optional(v.id("conversations")),
+    entityId: v.optional(v.string()),
+    targetPath: v.optional(v.string()),
     read: v.boolean(),
+    readAt: v.optional(v.number()),
     createdAt: v.number(),
-  }).index("by_user_createdAt", ["userId", "createdAt"]),
+  })
+    .index("by_user_createdAt", ["userId", "createdAt"])
+    .index("by_user_read_createdAt", ["userId", "read", "createdAt"]),
 });

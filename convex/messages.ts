@@ -76,8 +76,10 @@ export const sendSoldNotice = mutation({
 
     await notify(ctx, {
       userId: buyerId,
+      actorId: me._id,
       type: "message",
       body,
+      snippet: body,
       listingId: listing._id,
       conversationId: conversation._id,
     });
@@ -143,8 +145,10 @@ export const send = mutation({
 
     await notify(ctx, {
       userId: recipientId,
+      actorId: me._id,
       type: "message",
       body: `${me.firstName} ${me.lastName}: ${body}`,
+      snippet: body,
       listingId: conversation.listingId,
       conversationId: conversation._id,
     });
@@ -213,8 +217,10 @@ export const attachImage = mutation({
 
     await notify(ctx, {
       userId: recipientId,
+      actorId: me._id,
       type: "message",
       body: `${me.firstName} ${me.lastName} sent a photo`,
+      snippet: "Sent a photo",
       listingId: conversation.listingId,
       conversationId: conversation._id,
     });
