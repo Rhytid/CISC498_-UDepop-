@@ -23,6 +23,19 @@ async function summarize(
     ctx.db.get(otherId),
     ctx.db.get(conversation.listingId),
   ]);
+  const profilePicture = other?.profilePicture;
+  let profilePictureUrl: string | null = null;
+  if (profilePicture) {
+    if (profilePicture.startsWith("http")) {
+      profilePictureUrl = profilePicture;
+    } else {
+      try {
+        profilePictureUrl = await ctx.storage.getUrl(profilePicture);
+      } catch {
+        // Older profiles may contain a stale or non-Convex image value.
+      }
+    }
+  }
   return {
     ...conversationData,
     unreadCount:
@@ -36,6 +49,7 @@ async function summarize(
             firstName: other.firstName,
             lastName: other.lastName,
             profilePicture: other.profilePicture,
+            profilePictureUrl,
           },
     listing:
       listing === null

@@ -2,8 +2,8 @@
 // The profile UI uses it to personalize the user's marketplace identity.
 import * as ImagePicker from "expo-image-picker";
 import React, { useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { useQuery } from "convex/react";
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
 
 export default function ProfilePicture() {
@@ -17,9 +17,27 @@ export default function ProfilePicture() {
    */
   const [picture, setPicture] = useState<string | null>(null);
   const me = useQuery(api.users.getMe);
+  const generateUploadUrl = useMutation(api.photos.generateUploadUrl);
+  const updateProfile = useMutation(api.users.updateProfile);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [hovered, setHovered] = useState(false);
+  const savedPicture = me?.profilePicture;
+  const savedPictureIsUrl = savedPicture?.startsWith("http") ?? false;
+  const savedPictureUrls = useQuery(
+    api.storage.getUrls,
+    savedPicture && !savedPictureIsUrl
+      ? { storageIds: [savedPicture] }
+      : "skip",
+  );
+  const savedPictureUrl = savedPictureIsUrl
+    ? savedPicture
+    : savedPicture
+      ? savedPictureUrls?.[savedPicture]
+      : null;
 
   const pickImage = async () => {
+    if (uploading) return;
     const permissionResult =
       await ImagePicker.requestMediaLibraryPermissionsAsync();
 
@@ -32,13 +50,35 @@ export default function ProfilePicture() {
       mediaTypes: "images",
       allowsEditing: true,
       aspect: [1, 1],
-      quality: 1,
+      quality: 0.85,
     });
 
-    console.log(result);
-
     if (!result.canceled) {
-      setPicture(result.assets[0].uri);
+      const asset = result.assets[0];
+      setPicture(asset.uri);
+      setUploadError(null);
+      setUploading(true);
+      try {
+        const uploadUrl = await generateUploadUrl();
+        const blob = await (await fetch(asset.uri)).blob();
+        const response = await fetch(uploadUrl, {
+          method: "POST",
+          headers: { "Content-Type": blob.type || "image/jpeg" },
+          body: blob,
+        });
+        if (!response.ok) throw new Error(`Upload failed (${response.status})`);
+        const { storageId } = (await response.json()) as { storageId: string };
+        if (!storageId) throw new Error("The uploaded image could not be saved.");
+        await updateProfile({ profilePicture: storageId });
+        setPicture(null);
+      } catch (error) {
+        setPicture(null);
+        setUploadError(
+          error instanceof Error ? error.message : "Could not save your profile picture.",
+        );
+      } finally {
+        setUploading(false);
+      }
     }
   };
 
@@ -46,20 +86,23 @@ export default function ProfilePicture() {
     <View style={styles.shadow}>
       <Pressable
         onPress={pickImage}
-        style={styles.imageWrapper}
+        disabled={uploading}
+        accessibilityRole="button"
+        accessibilityLabel={uploading ? "Saving profile picture" : "Change profile picture"}
+        style={({ pressed }) => [styles.imageWrapper, pressed && !uploading && styles.pressed]}
         onHoverIn={() => setHovered(true)}
         onHoverOut={() => setHovered(false)}
       >
-        {(picture || me?.profilePicture) ? (
+        {(picture || savedPictureUrl) ? (
           <View>
             <Image
-              source={{ uri: picture || me?.profilePicture }}
+              source={{ uri: picture || savedPictureUrl || undefined }}
               style={styles.profilePicture}
               alt="Profile Picture"
             />
-            {hovered && (
+            {(hovered || uploading) && (
               <View style={styles.overlay}>
-                <Text style={styles.overlayText}>Click to Edit</Text>
+                {uploading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.overlayText}>Click to Edit</Text>}
               </View>
             )}
           </View>
@@ -70,14 +113,15 @@ export default function ProfilePicture() {
               style={styles.defaultProfilePicture}
               alt="Default Profile Picture"
             />
-            {hovered && (
+            {(hovered || uploading) && (
               <View style={styles.overlay}>
-                <Text style={styles.overlayText}>Click to Edit</Text>
+                {uploading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.overlayText}>Click to Edit</Text>}
               </View>
             )}
           </View>
         )}
       </Pressable>
+      {uploadError ? <Text accessibilityRole="alert" style={styles.error}>{uploadError}</Text> : null}
     </View>
   );
 }
@@ -118,4 +162,6 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 15,
   },
+  pressed: { opacity: 0.8 },
+  error: { color: "#B3261E", fontSize: 12, marginTop: 8, maxWidth: 240, textAlign: "center" },
 });
