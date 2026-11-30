@@ -30,6 +30,7 @@ function relativeTime(timestamp: number) {
 
 function notificationIcon(type: string): keyof typeof Ionicons.glyphMap {
   if (type === "review") return "star";
+  if (type === "follow") return "person-add";
   if (type === "price_drop") return "pricetag";
   if (type === "sold") return "checkmark";
   return "chatbubble";
@@ -41,6 +42,9 @@ function destination(item: Notification): Href | null {
     return { pathname: "/messages", params: { conversationId: item.conversationId } };
   }
   if (item.type === "review" && item.actorId) {
+    return { pathname: "/a-user", params: { id: item.actorId } };
+  }
+  if (item.type === "follow" && item.actorId) {
     return { pathname: "/a-user", params: { id: item.actorId } };
   }
   if (item.listingId) {
@@ -79,6 +83,8 @@ export default function NotificationsScreen() {
       : "UDepop";
     const action = item.type === "review"
       ? "left you a review"
+      : item.type === "follow"
+        ? "started following you"
       : item.type === "price_drop"
         ? "lowered the price on"
         : item.type === "sold"

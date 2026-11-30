@@ -99,6 +99,15 @@ export default defineSchema({
     .index("by_rater", ["raterId"])
     .index("by_rater_ratee_listing", ["raterId", "rateeId", "listingId"]),
 
+  follows: defineTable({
+    followerId: v.id("users"),
+    followingId: v.id("users"),
+    createdAt: v.number(),
+  })
+    .index("by_follower", ["followerId"])
+    .index("by_following", ["followingId"])
+    .index("by_pair", ["followerId", "followingId"]),
+
   notifications: defineTable({
     userId: v.id("users"), // recipient
     actorId: v.optional(v.id("users")),

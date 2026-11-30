@@ -31,6 +31,10 @@ export default function ProfileScreen() {
     me?._id ? { userId: me._id } : "skip",
   );
   const currentUserId = me?._id;
+  const followSummary = useQuery(
+    api.follows.summary,
+    currentUserId ? { userId: currentUserId } : "skip",
+  );
   const [showPopup, setShowPopup] = useState(false);
   const [showRatings, setShowRatings] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
@@ -121,7 +125,8 @@ export default function ProfileScreen() {
               </View>
               <View style={[styles.followersCell, { borderLeftColor: theme.primary }]}>
                 <Text style={[styles.metricLabel, { color: theme.text }]}>Followers</Text>
-                <Text style={[styles.followersCount, { color: theme.text }]}>—</Text>
+                <Text style={[styles.followersCount, { color: theme.text }]}>{followSummary?.followers ?? "—"}</Text>
+                <Text style={[styles.followingCount, { color: theme.primary }]}>Following {followSummary?.following ?? "—"}</Text>
               </View>
             </View>
 
@@ -359,6 +364,7 @@ const styles = StyleSheet.create({
   followersCell: { width: 132, borderLeftWidth: 1, justifyContent: "center", paddingHorizontal: 14, gap: 3 },
   metricLabel: { fontSize: 14, fontWeight: "600" },
   followersCount: { fontSize: 22, fontWeight: "700" },
+  followingCount: { fontSize: 11, fontWeight: "600" },
   bioSection: { minHeight: 146, borderTopWidth: 1, borderBottomWidth: 1, paddingHorizontal: 20, paddingVertical: 15, justifyContent: "center", gap: 7 },
   bioLabel: { fontSize: 16, fontWeight: "700" },
   bioText: { fontSize: 16, lineHeight: 23 },
