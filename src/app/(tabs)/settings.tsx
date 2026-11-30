@@ -2,7 +2,7 @@
 // Currently lets the user change the theme used across marketplace screens.
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
@@ -20,10 +20,10 @@ export default function SettingsScreen() {
   const isDark = preference === "dark";
 
   return (
-    <View
-      style={[
-        styles.container,
-        { backgroundColor: theme.background, paddingBottom: insets.bottom },
+    <ScrollView
+      style={{ backgroundColor: theme.background }}
+      contentContainerStyle={[
+        styles.container, { paddingBottom: insets.bottom },
       ]}
     >
       <Text style={[styles.heading, { color: theme.text }]}>Settings</Text>
@@ -54,7 +54,7 @@ export default function SettingsScreen() {
           accessibilityLabel="Toggle dark mode"
         />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -62,6 +62,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: Spacing.three,
+    gap: Spacing.three,
   },
   heading: {
     fontSize: 24,
