@@ -19,6 +19,7 @@ import { useTheme } from "@/shared/hooks/use-theme";
 
 export interface ItemCardProps {
   listing: Doc<"listings">;
+  cardWidth?: number;
   currentUserId?: Doc<"users">["_id"];
   onMessageSeller?: (sellerId: Id<"users">) => void;
   onEditListing?: (listingId: Id<"listings">) => void;
@@ -31,6 +32,7 @@ export interface ItemCardProps {
 
 export default function ItemCard({
   listing,
+  cardWidth,
   currentUserId,
   onMessageSeller,
   onEditListing,
@@ -75,7 +77,7 @@ export default function ItemCard({
       onHoverOut={handleHoverOut}
     >
       {
-        <Animated.View style={[{...styles.card, backgroundColor: theme.backgroundElement}, animatedCard]}>
+        <Animated.View style={[{...styles.card, width: cardWidth ?? 300, backgroundColor: theme.backgroundElement}, animatedCard]}>
           <Pressable onPress={handlePress}>
             <PhotoRow photos={listing.photos as string[] | undefined} />
             <Text style={{...styles.name, color: theme.text}}>

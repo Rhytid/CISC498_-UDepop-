@@ -45,7 +45,21 @@ export default function AllUsersScreen() {
         firstName: user.firstName,
         lastName: user.lastName,
       })) ?? []
-    : results;
+    : results ?? [];
+
+  const profilePictureIds = [
+    ...new Set(
+      usersShown
+        .map((user) => user.pfp)
+        .filter((picture): picture is string => Boolean(picture && !picture.startsWith("http"))),
+    ),
+  ];
+  const profilePictureUrls = useQuery(
+    api.storage.getUrls,
+    profilePictureIds.length > 0
+      ? { storageIds: profilePictureIds }
+      : "skip",
+  );
 
   if (results === undefined) {
     return (
@@ -145,9 +159,11 @@ export default function AllUsersScreen() {
         >
           <Image
             source={
-              item.pfp
+              item.pfp?.startsWith("http")
                 ? { uri: item.pfp }
-                : require("@/assets/images/default-profile-picture.png")
+                : item.pfp && profilePictureUrls?.[item.pfp]
+                  ? { uri: profilePictureUrls[item.pfp] }
+                  : require("@/assets/images/default-profile-picture.png")
             }
             style={styles.avatar}
           />

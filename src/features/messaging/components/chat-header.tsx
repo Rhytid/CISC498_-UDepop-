@@ -42,7 +42,10 @@ export function ChatHeader({
         </Pressable>
       )}
 
-      <Avatar uri={conversation.otherUser?.profilePicture} size={44} />
+      <Avatar
+        uri={conversation.otherUser?.profilePictureUrl ?? conversation.otherUser?.profilePicture}
+        size={44}
+      />
 
       <View style={styles.person}>
         <Text numberOfLines={1} style={[styles.name, { color: theme.text }]}>

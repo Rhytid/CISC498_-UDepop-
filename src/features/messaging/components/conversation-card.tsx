@@ -42,7 +42,10 @@ export function ConversationCard({
         pressed && styles.pressed,
       ]}
     >
-      <Avatar uri={conversation.otherUser?.profilePicture} size={44} />
+      <Avatar
+        uri={conversation.otherUser?.profilePictureUrl ?? conversation.otherUser?.profilePicture}
+        size={44}
+      />
       <View style={styles.content}>
         <View style={styles.topRow}>
           <Text

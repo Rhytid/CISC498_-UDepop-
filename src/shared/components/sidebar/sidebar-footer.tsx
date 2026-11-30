@@ -16,16 +16,26 @@ const DEFAULT_AVATAR = require("@/assets/images/default-profile-picture.png");
 export function SidebarFooter({ isOpen }: { isOpen: boolean }) {
   const theme = useTheme();
   const me = useQuery(api.users.getMe);
+  const savedPicture = me?.profilePicture;
+  const savedPictureIsUrl = savedPicture?.startsWith("http") ?? false;
+  const savedPictureUrls = useQuery(
+    api.storage.getUrls,
+    savedPicture && !savedPictureIsUrl
+      ? { storageIds: [savedPicture] }
+      : "skip",
+  );
   const { signOut } = useAuthActions();
 
   const name = me
     ? `${me.firstName} ${me.lastName}`.trim() || me.username
     : "";
   const school = me?.location?.trim() || me?.email || "";
-  const avatarSource =
-    me?.profilePicture && me.profilePicture.startsWith("http")
-      ? { uri: me.profilePicture }
-      : DEFAULT_AVATAR;
+  const avatarUrl = savedPictureIsUrl
+    ? savedPicture
+    : savedPicture
+      ? savedPictureUrls?.[savedPicture]
+      : null;
+  const avatarSource = avatarUrl ? { uri: avatarUrl } : DEFAULT_AVATAR;
 
   if (!isOpen) {
     return (
