@@ -2,7 +2,7 @@
 // Currently lets the user change the theme used across marketplace screens.
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
@@ -23,7 +23,12 @@ export default function SettingsScreen() {
   const [msgNoti, setMsgNoti] = useState(true);
   const [reviewNoti, setReviewNoti] = useState(true);
 
+  // privacy
   const [showLocation, setShowLocation] = useState(true);
+  const [passwordEdit, setPasswordEdit] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   return (
     <ScrollView
@@ -80,6 +85,11 @@ export default function SettingsScreen() {
           </Text>
         </View>
         <View style={styles.row}>
+          <Ionicons
+            name="chatbubble-ellipses-outline"
+            size={22}
+            color={theme.text}
+          />
           <View style={styles.rowCopy}>
             <Text style={[styles.rowTitle, { color: theme.text }]}>
               Messages
@@ -95,6 +105,11 @@ export default function SettingsScreen() {
           />
         </View>
         <View style={styles.row}>
+          <Ionicons
+            name="reader-outline"
+            size={22}
+            color={theme.text}
+          />
           <View style={styles.rowCopy}>
             <Text style={[styles.rowTitle, { color: theme.text }]}>
               Reviews
@@ -121,7 +136,7 @@ export default function SettingsScreen() {
       >
         <View style={styles.sectionHeading}>
           <MaterialCommunityIcons
-            icon="privacy-tip"
+            name="shield-lock-outline"
             size={22}
             color={theme.text}
           />
@@ -130,6 +145,11 @@ export default function SettingsScreen() {
           </Text>
         </View>
         <View style={styles.row}>
+          <Ionicons
+            name="location-outline"
+            size={22}
+            color={theme.text}
+          />
           <View style={styles.rowCopy}>
             <Text style={[styles.rowTitle, { color: theme.text }]}>
               Show my location
@@ -144,6 +164,29 @@ export default function SettingsScreen() {
             accessibilityLabel="Show my location"
           />
         </View>
+        <Pressable
+          style={styles.row}
+          onPress={() => setPasswordEdit(!passwordEdit)}
+        >
+          <Ionicons
+            name="lock-closed-outline"
+            size={22}
+            color={theme.text}
+          />
+          <View style={styles.rowCopy}>
+            <Text style={[styles.rowTitle, { color: theme.text }]}>
+              Change Password
+            </Text>
+            <Text style={[styles.rowSubtitle, { color: theme.textSecondary }]}>
+              Change your account password
+            </Text>
+          </View>
+          <Ionicons
+            name={passwordEdit ? "chevron-up" : "chevron-down"}
+            size={20}
+            color={theme.text}
+          />  
+        </Pressable>
       </View>
     </ScrollView>
   );
