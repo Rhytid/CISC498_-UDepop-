@@ -1,6 +1,6 @@
 // App settings route for user-facing preferences.
 // Currently lets the user change the theme used across marketplace screens.
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -22,6 +22,8 @@ export default function SettingsScreen() {
   // notifications
   const [msgNoti, setMsgNoti] = useState(true);
   const [reviewNoti, setReviewNoti] = useState(true);
+
+  const [showLocation, setShowLocation] = useState(true);
 
   return (
     <ScrollView
@@ -60,7 +62,7 @@ export default function SettingsScreen() {
       </View>
       <View 
         style={[
-          styles.notificationSection,
+          styles.sections,
           {
             backgroundColor: theme.backgroundElement,
             borderColor: theme.backgroundSelected,
@@ -108,6 +110,41 @@ export default function SettingsScreen() {
           />
         </View>
       </View>
+      <View 
+        style={[
+          styles.sections,
+          {
+            backgroundColor: theme.backgroundElement,
+            borderColor: theme.backgroundSelected,
+          },
+        ]}
+      >
+        <View style={styles.sectionHeading}>
+          <MaterialCommunityIcons
+            icon="privacy-tip"
+            size={22}
+            color={theme.text}
+          />
+          <Text style={[styles.sectionName, { color: theme.text }]}>
+            Privacy
+          </Text>
+        </View>
+        <View style={styles.row}>
+          <View style={styles.rowCopy}>
+            <Text style={[styles.rowTitle, { color: theme.text }]}>
+              Show my location
+            </Text>
+            <Text style={[styles.rowSubtitle, { color: theme.textSecondary }]}>
+              Display location on your profile
+            </Text>
+          </View>
+          <Switch
+            value={showLocation}
+            onValueChange={setShowLocation}
+            accessibilityLabel="Show my location"
+          />
+        </View>
+      </View>
     </ScrollView>
   );
 }
@@ -142,7 +179,7 @@ const styles = StyleSheet.create({
   rowSubtitle: {
     fontSize: 13,
   },
-  notificationSection: {
+  sections: {
     borderWidth: 1,
     borderRadius: 12,
     padding: Spacing.three,
