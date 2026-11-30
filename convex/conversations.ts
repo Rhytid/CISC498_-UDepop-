@@ -231,7 +231,35 @@ export const archive = mutation({
     return await ctx.db.get(args.id);
   },
 });
+//Lists the archived conversations
+export const listArchived = query({
+  args: {},
+  handler: async (ctx) => {
+    const me = await getCurrentUser(ctx);
+    if (me === null) return null;
 
+    const [asA, asB] = await Promise.all([
+      ctx.db
+        .query("conversations")
+        .withIndex("by_userA", (q) => q.eq("userA", me._id))
+        .collect(),
+      ctx.db
+        .query("conversations")
+        .withIndex("by_userB", (q) => q.eq("userB", me._id))
+        .collect(),
+    ]);
+
+    const archived = [...asA, ...asB]
+      .filter((c) => {
+        const archivedForMe =
+          c.userA === me._id ? c.archivedbyA : c.archivedbyB;
+        return c.lastMessage && archivedForMe;
+      })
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+
+    return await Promise.all(archived.map((c) => summarize(ctx, c, me._id)));
+  },
+});
 export const unarchive = mutation({
   args: { id: v.id("conversations") },
   handler: async (ctx, args) => {
@@ -252,6 +280,5 @@ export const unarchive = mutation({
         ? { archivedbyA: false }
         : { archivedbyB: false },
     );
-    return await ctx.db.get(args.id);
   },
 });

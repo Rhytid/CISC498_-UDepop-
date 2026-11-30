@@ -1,7 +1,6 @@
-// Searchable inbox list with loading, refresh, and conversation selection states.
 // MessagesPage supplies its data and opens the selected chat.
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -12,6 +11,8 @@ import {
 } from "react-native";
 
 import { useTheme } from "@/shared/hooks/use-theme";
+import { api } from "@convex/_generated/api";
+import { useQuery } from "convex/react";
 import type { Conversation } from "../types";
 import { ConversationCard } from "./conversation-card";
 import { ConversationSearch } from "./conversation-search";
@@ -41,7 +42,21 @@ export function ConversationList({
 }) {
   const theme = useTheme();
   const normalizedSearch = search.trim().toLocaleLowerCase();
-  const filtered = (conversations ?? []).filter((conversation) => {
+
+  // Archive toggle: the inbox comes from the `conversations` prop, the
+  // archived view subscribes to its own query only while it's open.
+  const [showArchived, setShowArchived] = useState(false);
+  const archived = useQuery(
+    api.conversations.listArchived,
+    showArchived ? {} : "skip",
+  );
+
+  const source: Conversation[] | null | undefined = showArchived
+    ? archived
+    : conversations;
+  const isLoading = showArchived ? archived === undefined : loading;
+
+  const filtered = (source ?? []).filter((conversation) => {
     if (!normalizedSearch) {
       return true;
     }
@@ -70,11 +85,16 @@ export function ConversationList({
     >
       <View style={styles.heading}>
         <View style={styles.headingCopy}>
-          <Text style={[styles.title, { color: theme.text }]}>Messages</Text>
+          <Text style={[styles.title, { color: theme.text }]}>
+            {showArchived ? "Archived" : "Messages"}
+          </Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-            Buyer and seller conversations
+            {showArchived
+              ? "Conversations you've archived"
+              : "Buyer and seller conversations"}
           </Text>
         </View>
+
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Refresh conversations"
@@ -95,32 +115,52 @@ export function ConversationList({
             />
           )}
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            showArchived ? "Back to inbox" : "View archived conversations"
+          }
+          onPress={() => setShowArchived((value) => !value)}
+          style={({ pressed }) => [
+            styles.toggleButton,
+            { borderColor: theme.backgroundSelected },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={[styles.toggleText, { color: theme.text }]}>
+            {showArchived ? "Back to inbox" : "Archived"}
+          </Text>
+        </Pressable>
       </View>
 
       <ConversationSearch value={search} onChangeText={onSearchChange} />
 
-      {loading ? (
+      {isLoading ? (
         <ConversationSkeletons />
-      ) : conversations === null ? (
+      ) : source === null ? (
         <View style={styles.empty}>
           <Text style={[styles.emptyTitle, { color: theme.text }]}>
             Sign in to view messages
           </Text>
         </View>
-      ) : conversations?.length === 0 ? (
+      ) : (source?.length ?? 0) === 0 ? (
         <View style={styles.empty}>
           <Ionicons
-            name="chatbubbles-outline"
+            name={showArchived ? "archive-outline" : "chatbubbles-outline"}
             size={32}
             color={theme.textSecondary}
           />
           <Text style={[styles.emptyTitle, { color: theme.text }]}>
-            No conversations yet
+            {showArchived
+              ? "No archived conversations"
+              : "No conversations yet"}
           </Text>
-          <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-            You don&apos;t have any conversations yet. Start messaging a seller
-            from a listing.
-          </Text>
+          {!showArchived && (
+            <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
+              You don&apos;t have any conversations yet. Start messaging a
+              seller from a listing.
+            </Text>
+          )}
         </View>
       ) : filtered.length === 0 ? (
         <View style={styles.empty}>
@@ -136,7 +176,6 @@ export function ConversationList({
           renderItem={({ item }) => (
             <ConversationCard
               conversation={item}
-
               selected={item._id === selectedId}
               photoUrls={photoUrls}
               onPress={() => onSelect(item._id)}
@@ -234,6 +273,18 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
+  },
+  toggleButton: {
+    height: 36,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  toggleText: {
+    fontSize: 12,
+    fontWeight: "600",
   },
   listContent: {
     paddingBottom: 8,
