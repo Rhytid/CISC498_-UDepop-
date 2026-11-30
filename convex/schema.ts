@@ -111,7 +111,7 @@ export default defineSchema({
   notifications: defineTable({
     userId: v.id("users"), // recipient
     actorId: v.optional(v.id("users")),
-    type: v.string(), // "message" | "review" | "price_drop" | "sold"
+    type: v.string(), // "message" | "review" | "price_drop" | "sold" | "follow" | "NEW_LISTING"
     body: v.string(),
     snippet: v.optional(v.string()),
     listingId: v.optional(v.id("listings")),

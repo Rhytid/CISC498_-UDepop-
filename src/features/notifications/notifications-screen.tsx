@@ -31,6 +31,7 @@ function relativeTime(timestamp: number) {
 function notificationIcon(type: string): keyof typeof Ionicons.glyphMap {
   if (type === "review") return "star";
   if (type === "follow") return "person-add";
+  if (type === "NEW_LISTING") return "pricetag";
   if (type === "price_drop") return "pricetag";
   if (type === "sold") return "checkmark";
   return "chatbubble";
@@ -85,6 +86,8 @@ export default function NotificationsScreen() {
       ? "left you a review"
       : item.type === "follow"
         ? "started following you"
+      : item.type === "NEW_LISTING"
+        ? "published a new listing"
       : item.type === "price_drop"
         ? "lowered the price on"
         : item.type === "sold"
