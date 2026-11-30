@@ -6,7 +6,7 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "rea
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
 
-export default function ProfilePicture() {
+export default function ProfilePicture({ size = 100 }: { size?: number }) {
   /**
    *  Styles for the fade overlay that appears on hover
    *  taken from google search "how to add text to an
@@ -83,13 +83,13 @@ export default function ProfilePicture() {
   };
 
   return (
-    <View style={styles.shadow}>
+    <View style={[styles.shadow, { width: size, height: size, borderRadius: size / 2 }]}>
       <Pressable
         onPress={pickImage}
         disabled={uploading}
         accessibilityRole="button"
         accessibilityLabel={uploading ? "Saving profile picture" : "Change profile picture"}
-        style={({ pressed }) => [styles.imageWrapper, pressed && !uploading && styles.pressed]}
+        style={({ pressed }) => [styles.imageWrapper, { width: size, height: size, borderRadius: size / 2 }, pressed && !uploading && styles.pressed]}
         onHoverIn={() => setHovered(true)}
         onHoverOut={() => setHovered(false)}
       >
@@ -97,7 +97,7 @@ export default function ProfilePicture() {
           <View>
             <Image
               source={{ uri: picture || savedPictureUrl || undefined }}
-              style={styles.profilePicture}
+              style={[styles.profilePicture, { width: size, height: size, borderRadius: size / 2 }]}
               alt="Profile Picture"
             />
             {(hovered || uploading) && (
@@ -110,7 +110,7 @@ export default function ProfilePicture() {
           <View>
             <Image
               source={require("@/assets/images/default-profile-picture.png")}
-              style={styles.defaultProfilePicture}
+              style={[styles.defaultProfilePicture, { width: size, height: size, borderRadius: size / 2 }]}
               alt="Default Profile Picture"
             />
             {(hovered || uploading) && (
@@ -134,22 +134,13 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     position: "relative",
-    width: 100,
-    height: 100,
-    borderRadius: 50,
     overflow: "hidden",
     justifyContent: "center",
     alignItems: "center",
   },
   profilePicture: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
   },
   defaultProfilePicture: {
-    width: 150,
-    height: 150,
-    borderRadius: 50,
     backgroundColor: "#5f5f5f",
   },
   overlay: {
