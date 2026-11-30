@@ -6,7 +6,13 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "rea
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
 
-export default function ProfilePicture({ size = 100 }: { size?: number }) {
+export default function ProfilePicture({
+  size = 100,
+  onPress,
+}: {
+  size?: number;
+  onPress?: () => void;
+}) {
   /**
    *  Styles for the fade overlay that appears on hover
    *  taken from google search "how to add text to an
@@ -85,10 +91,10 @@ export default function ProfilePicture({ size = 100 }: { size?: number }) {
   return (
     <View style={[styles.shadow, { width: size, height: size, borderRadius: size / 2 }]}>
       <Pressable
-        onPress={pickImage}
+        onPress={onPress ?? pickImage}
         disabled={uploading}
         accessibilityRole="button"
-        accessibilityLabel={uploading ? "Saving profile picture" : "Change profile picture"}
+        accessibilityLabel={uploading ? "Saving profile picture" : onPress ? "Edit profile" : "Change profile picture"}
         style={({ pressed }) => [styles.imageWrapper, { width: size, height: size, borderRadius: size / 2 }, pressed && !uploading && styles.pressed]}
         onHoverIn={() => setHovered(true)}
         onHoverOut={() => setHovered(false)}

@@ -6,7 +6,7 @@ import ProfilePicture from "@/shared/ui/profilePicture";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { api } from "@convex/_generated/api";
 import { Ionicons } from "@expo/vector-icons";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
@@ -16,6 +16,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -32,6 +33,14 @@ export default function ProfileScreen() {
   const currentUserId = me?._id;
   const [showPopup, setShowPopup] = useState(false);
   const [showRatings, setShowRatings] = useState(false);
+  const [showEditProfile, setShowEditProfile] = useState(false);
+  const [profileName, setProfileName] = useState("");
+  const [profileUsername, setProfileUsername] = useState("");
+  const [profileBio, setProfileBio] = useState("");
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [listingsWidth, setListingsWidth] = useState(0);
+  const updateProfile = useMutation(api.users.updateProfile);
   const { addListing, deleteListing, sellList } = useListingActions();
 
   const reviews = useQuery(
@@ -55,6 +64,40 @@ export default function ProfileScreen() {
   const hasRating = Boolean(rating && rating.count > 0);
   const averageRating = hasRating ? rating!.average : 0;
   const name = [me?.firstName, me?.lastName].filter(Boolean).join(" ") || "Your name";
+  const columns = Math.max(1, Math.floor(listingsWidth / 280));
+  const listingCardWidth = listingsWidth > 0 ? listingsWidth / columns - 20 : 300;
+
+  const openEditProfile = () => {
+    setProfileName([me?.firstName, me?.lastName].filter(Boolean).join(" "));
+    setProfileUsername(me?.username ?? "");
+    setProfileBio(me?.bio ?? "");
+    setProfileError(null);
+    setShowEditProfile(true);
+  };
+
+  const saveProfile = async () => {
+    const [firstName, ...lastNameParts] = profileName.trim().split(/\s+/);
+    const username = profileUsername.trim();
+    if (!firstName || !username) {
+      setProfileError("Name and username are required.");
+      return;
+    }
+    setSavingProfile(true);
+    setProfileError(null);
+    try {
+      await updateProfile({
+        firstName,
+        lastName: lastNameParts.join(" "),
+        username,
+        bio: profileBio.trim(),
+      });
+      setShowEditProfile(false);
+    } catch (error) {
+      setProfileError(error instanceof Error ? error.message : "Could not save your profile.");
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   return (
     <ScrollView
@@ -65,7 +108,7 @@ export default function ProfileScreen() {
       <View style={[styles.content, { maxWidth: 1240 }]}>
         <View style={[styles.profileGrid, isMobile && styles.profileGridMobile]}>
           <View style={[styles.identityColumn, isMobile && styles.identityColumnMobile]}>
-            <ProfilePicture size={isMobile ? 148 : 190} />
+            <ProfilePicture size={isMobile ? 148 : 190} onPress={openEditProfile} />
             <View style={[styles.nameCard, { backgroundColor: theme.backgroundElement, borderColor: theme.primary }]}>
               <Text numberOfLines={2} style={[styles.fullName, { color: theme.text }]}>{name}</Text>
             </View>
@@ -164,7 +207,7 @@ export default function ProfileScreen() {
           <View style={[styles.divider, { backgroundColor: theme.primary }]} />
         </View>
 
-        <View style={styles.listingsSection}>
+          <View style={styles.listingsSection} onLayout={(event) => setListingsWidth(event.nativeEvent.layout.width)}>
           <Text style={[styles.listingsHeading, { color: theme.text }]}>My Listings:</Text>
           {listings.length === 0 ? (
             <Text style={[styles.emptyListings, { color: theme.primary }]}>You don’t have any listings yet.</Text>
@@ -174,6 +217,7 @@ export default function ProfileScreen() {
                 <ItemCard
                   key={item._id}
                   listing={item}
+                  cardWidth={listingCardWidth}
                   currentUserId={item.ownerId}
                   onSellListing={sellList}
                   onDeleteListing={deleteListing}
@@ -189,6 +233,66 @@ export default function ProfileScreen() {
         onClose={() => setShowPopup(false)}
         onSubmit={addListing}
       />
+
+      <Modal
+        visible={showEditProfile}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowEditProfile(false)}
+      >
+        <View style={styles.editProfileBackdrop}>
+          <View style={[styles.editProfileModal, { backgroundColor: theme.background, borderColor: theme.primary }]}>
+            <View style={styles.editProfileHeader}>
+              <Text style={[styles.reviewsTitle, { color: theme.text }]}>Edit Profile</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Close profile editor" onPress={() => setShowEditProfile(false)}>
+                <Ionicons name="close" size={26} color={theme.text} />
+              </Pressable>
+            </View>
+            <View style={styles.editPicture}>
+              <ProfilePicture size={104} />
+              <Text style={[styles.inputHint, { color: theme.primary }]}>Tap your photo to change it</Text>
+            </View>
+            <Text style={[styles.inputLabel, { color: theme.text }]}>Name</Text>
+            <TextInput
+              value={profileName}
+              onChangeText={setProfileName}
+              placeholder="First and last name"
+              placeholderTextColor={theme.primary}
+              style={[styles.profileInput, { color: theme.text, backgroundColor: theme.backgroundElement, borderColor: theme.primary }]}
+              autoCapitalize="words"
+            />
+            <Text style={[styles.inputLabel, { color: theme.text }]}>Username</Text>
+            <TextInput
+              value={profileUsername}
+              onChangeText={setProfileUsername}
+              placeholder="username"
+              placeholderTextColor={theme.primary}
+              style={[styles.profileInput, { color: theme.text, backgroundColor: theme.backgroundElement, borderColor: theme.primary }]}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            <Text style={[styles.inputLabel, { color: theme.text }]}>Bio</Text>
+            <TextInput
+              value={profileBio}
+              onChangeText={setProfileBio}
+              placeholder="Tell buyers a little about yourself"
+              placeholderTextColor={theme.primary}
+              multiline
+              textAlignVertical="top"
+              style={[styles.profileInput, styles.bioInput, { color: theme.text, backgroundColor: theme.backgroundElement, borderColor: theme.primary }]}
+            />
+            {profileError ? <Text accessibilityRole="alert" style={styles.profileError}>{profileError}</Text> : null}
+            <Pressable
+              accessibilityRole="button"
+              disabled={savingProfile}
+              onPress={() => void saveProfile()}
+              style={({ pressed }) => [styles.saveProfileButton, { backgroundColor: theme.primary }, pressed && styles.pressed]}
+            >
+              {savingProfile ? <ActivityIndicator color={theme.textLight} /> : <Text style={[styles.saveProfileText, { color: theme.textLight }]}>Save Changes</Text>}
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
 
       <Modal
         visible={showRatings}
@@ -275,8 +379,19 @@ const styles = StyleSheet.create({
   listingsSection: { width: "100%", gap: 12 },
   listingsHeading: { fontSize: 24, fontWeight: "800" },
   emptyListings: { fontSize: 15, paddingVertical: 10 },
-  itemContainer: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-start", alignItems: "flex-start", gap: 14 },
+  itemContainer: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-start", alignItems: "flex-start" },
   pressed: { opacity: 0.78 },
+  editProfileBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "center", alignItems: "center", padding: 20 },
+  editProfileModal: { width: "100%", maxWidth: 520, maxHeight: "90%", borderWidth: 1, borderRadius: 18, padding: 22 },
+  editProfileHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  editPicture: { alignItems: "center", gap: 6, marginVertical: 16 },
+  inputLabel: { fontSize: 14, fontWeight: "700", marginTop: 10, marginBottom: 6 },
+  inputHint: { fontSize: 12 },
+  profileInput: { minHeight: 46, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
+  bioInput: { minHeight: 100 },
+  profileError: { color: "#B3261E", marginTop: 10 },
+  saveProfileButton: { minHeight: 48, alignItems: "center", justifyContent: "center", borderRadius: 12, marginTop: 18, paddingHorizontal: 16 },
+  saveProfileText: { fontSize: 15, fontWeight: "800" },
   reviewsWindow: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "center", alignItems: "center", padding: 20 },
   reviewsContent: { width: "100%", maxWidth: 520, maxHeight: "82%", borderWidth: 1, borderRadius: 16, padding: 20 },
   reviewModalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
