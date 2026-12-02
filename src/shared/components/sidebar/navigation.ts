@@ -3,8 +3,8 @@
  * The web tab shell consumes this configuration to build marketplace navigation.
  */
 
-import type { ComponentProps } from "react";
 import { Ionicons } from "@expo/vector-icons";
+import type { ComponentProps } from "react";
 
 export type SidebarIconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -100,13 +100,13 @@ export const navigationSections: SidebarSectionDef[] = [
         icon: "settings-outline",
         iconActive: "settings",
       },
-      {
-        id: "testing",
-        label: "Testing",
-        href: "/testing",
-        icon: "flask-outline",
-        iconActive: "flask",
-      },
+      // {
+      //   id: "testing",
+      //   label: "Testing",
+      //   href: "/testing",
+      //   icon: "flask-outline",
+      //   iconActive: "flask",
+      // },
     ],
   },
 ];
