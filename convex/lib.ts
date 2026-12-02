@@ -1,6 +1,6 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
-import type { QueryCtx, MutationCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
 
 export type User = Doc<"users">;
 
@@ -18,9 +18,7 @@ export async function getCurrentUser(
 
 // Like getCurrentUser but throws for unauthenticated requests.
 // Used by every mutation (and query) that requires a logged-in user.
-export async function requireUser(
-  ctx: QueryCtx | MutationCtx,
-): Promise<User> {
+export async function requireUser(ctx: QueryCtx | MutationCtx): Promise<User> {
   const user = await getCurrentUser(ctx);
   if (user === null) {
     throw new Error("Not authenticated");
@@ -70,7 +68,8 @@ export async function getOrCreateConversationForListing(
     unreadCount: 0,
     unreadCountA: 0,
     unreadCountB: 0,
-    archived: false,
+    archivedbyA: false,
+    archivedbyB: false,
     createdAt: now,
     updatedAt: now,
   });
@@ -87,19 +86,28 @@ export async function notify(
   ctx: MutationCtx,
   args: {
     userId: Id<"users">;
-    type: "message" | "review" | "sold";
+    actorId?: Id<"users">;
+    type: "message" | "review" | "price_drop" | "sold" | "follow" | "NEW_LISTING";
     body: string;
+    snippet?: string;
     listingId?: Id<"listings">;
     conversationId?: Id<"conversations">;
+    entityId?: string;
+    targetPath?: string;
   },
 ) {
   await ctx.db.insert("notifications", {
     userId: args.userId,
+    ...(args.actorId ? { actorId: args.actorId } : {}),
     type: args.type,
     body: args.body,
+    ...(args.snippet ? { snippet: args.snippet } : {}),
     listingId: args.listingId,
     conversationId: args.conversationId,
+    ...(args.entityId ? { entityId: args.entityId } : {}),
+    ...(args.targetPath ? { targetPath: args.targetPath } : {}),
     read: false,
     createdAt: Date.now(),
+    readAt: Date.now(),
   });
 }

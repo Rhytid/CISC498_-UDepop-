@@ -1,20 +1,25 @@
+import { BookmarkToggleButton } from "@/features/bookmarks/components/bookmark-toggle-button";
+// Marketplace listing card with photo, seller messaging, and owner actions.
+// Used by listing feeds and profile pages to expose common listing interactions.
 import EditListingButton from "@/features/listings/components/itemEditing";
 import MessageButton from "@/features/messaging/components/CallingMessagePopup";
 import PhotoRow from "@/shared/ui/photoRow";
+import { Doc, Id } from "@convex/_generated/dataModel";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { BookmarkToggleButton } from "@/features/bookmarks/components/bookmark-toggle-button";
 import Animated, {
   FadeOut,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import { Doc, Id } from "@convex/_generated/dataModel";
+import { useTheme } from "@/shared/hooks/use-theme";
 
 export interface ItemCardProps {
   listing: Doc<"listings">;
+  cardWidth?: number;
   currentUserId?: Doc<"users">["_id"];
   onMessageSeller?: (sellerId: Id<"users">) => void;
   onEditListing?: (listingId: Id<"listings">) => void;
@@ -27,6 +32,7 @@ export interface ItemCardProps {
 
 export default function ItemCard({
   listing,
+  cardWidth,
   currentUserId,
   onMessageSeller,
   onEditListing,
@@ -61,6 +67,9 @@ export default function ItemCard({
   const isOwner =
     currentUserId !== undefined && listing.ownerId === currentUserId;
 
+  const theme = useTheme();
+  const router = useRouter();
+
   return (
     <Pressable
       style={styles.cardWrapper}
@@ -68,14 +77,16 @@ export default function ItemCard({
       onHoverOut={handleHoverOut}
     >
       {
-        <Animated.View style={[styles.card, animatedCard]}>
+        <Animated.View style={[{...styles.card, width: cardWidth ?? 300, backgroundColor: theme.backgroundElement}, animatedCard]}>
           <Pressable onPress={handlePress}>
             <PhotoRow photos={listing.photos as string[] | undefined} />
-            <Text style={styles.name}>
+            <Text style={{...styles.name, color: theme.text}}>
               {listing.title}
               {listing.sold && <Text style={{ color: "red" }}> (Sold)</Text>}
             </Text>
-            <Text style={styles.price}>${listing.price.toFixed(2)}</Text>
+            <Text style={{...styles.price, color: theme.text}}>
+              ${listing.price.toFixed(2)}
+            </Text>
           </Pressable>
           <BookmarkToggleButton
             listingId={listing._id}
@@ -86,19 +97,21 @@ export default function ItemCard({
             <Animated.View style={{ flex: 1 }} exiting={FadeOut.duration(300)}>
               <ScrollView
                 nestedScrollEnabled
-                showsVerticalScrollIndicator
+                showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 10 }}
               >
-                <Text style={styles.listingMeta}>
+                <Text style={{...styles.listingMeta, color: theme.text}}>
                   {listing.category} · Condition:{" "}
                   {listing.condition?.trim() || "Not specified"}
                 </Text>
                 {listing.tags.length > 0 && (
-                  <Text style={{ fontStyle: "italic" }}>
+                  <Text style={{...styles.description, fontStyle: "italic", color: theme.text}}>
                     Tags: {listing.tags.join(", ")}
                   </Text>
                 )}
-                <Text style={styles.description}>{listing.description}</Text>
+                <Text style={{...styles.description, color: theme.text}}>
+                  {listing.description}
+                </Text>
                 <View
                   style={{ flexDirection: "row", justifyContent: "center" }}
                 >
@@ -118,12 +131,28 @@ export default function ItemCard({
                   {isOwner && (
                     <Pressable
                       style={styles.button}
-                      onPress={() => {
+                      onPress={async () => {
+                        console.log("pressed", listing.sold);
+                        const markingSold = !listing.sold;
+
                         if (onSellListing) {
-                          onSellListing(listing._id, !listing.sold);
+                          const result = await onSellListing(
+                            listing._id,
+                            markingSold,
+                          );
+                          if (result === false) return; // the update failed, so don't navigate
+                        }
+
+                        if (markingSold) {
+                          router.push({
+                            pathname: "/selectuserreview",
+                            params: { listingId: listing._id },
+                          });
                         }
                       }}
-                    ></Pressable>
+                    >
+                      <Text style={styles.description}>Sold?</Text>
+                    </Pressable>
                   )}
 
                   {isOwner && (
@@ -159,11 +188,9 @@ const styles = StyleSheet.create({
     height: 300,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#ccc",
     borderRadius: 20,
     padding: 10,
     margin: 10,
-    backgroundColor: "#ddd",
   },
   name: {
     fontSize: 18,
@@ -193,7 +220,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     width: "30%",
-    backgroundColor: "#fff",
     borderRadius: 10,
   },
 });

@@ -1,12 +1,2 @@
-import { PlaceholderScreen } from "@/shared/ui/placeholder-screen";
-import React from "react";
-
-export default function NotificationsScreen() {
-  return (
-    <PlaceholderScreen
-      title="Notifications"
-      message="Notification Center Coming Soon"
-      icon="notifications-outline"
-    />
-  );
-}
+// Expo Router entry for the real-time marketplace notification feed.
+export { default } from "@/features/notifications/notifications-screen";

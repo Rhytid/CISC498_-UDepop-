@@ -1,3 +1,5 @@
+// Sidebar account area showing the current user and sign-out navigation.
+// The web navigation shell uses it at the bottom of the marketplace sidebar.
 import { useAuthActions } from "@convex-dev/auth/react";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
@@ -14,16 +16,26 @@ const DEFAULT_AVATAR = require("@/assets/images/default-profile-picture.png");
 export function SidebarFooter({ isOpen }: { isOpen: boolean }) {
   const theme = useTheme();
   const me = useQuery(api.users.getMe);
+  const savedPicture = me?.profilePicture;
+  const savedPictureIsUrl = savedPicture?.startsWith("http") ?? false;
+  const savedPictureUrls = useQuery(
+    api.storage.getUrls,
+    savedPicture && !savedPictureIsUrl
+      ? { storageIds: [savedPicture] }
+      : "skip",
+  );
   const { signOut } = useAuthActions();
 
   const name = me
     ? `${me.firstName} ${me.lastName}`.trim() || me.username
     : "";
   const school = me?.location?.trim() || me?.email || "";
-  const avatarSource =
-    me?.profilePicture && me.profilePicture.startsWith("http")
-      ? { uri: me.profilePicture }
-      : DEFAULT_AVATAR;
+  const avatarUrl = savedPictureIsUrl
+    ? savedPicture
+    : savedPicture
+      ? savedPictureUrls?.[savedPicture]
+      : null;
+  const avatarSource = avatarUrl ? { uri: avatarUrl } : DEFAULT_AVATAR;
 
   if (!isOpen) {
     return (
@@ -31,7 +43,7 @@ export function SidebarFooter({ isOpen }: { isOpen: boolean }) {
         style={[
           styles.footer,
           styles.footerCollapsed,
-          { borderTopColor: theme.backgroundSelected },
+          { borderTopColor: "#066369" },
         ]}
       >
         <Link href="/profile" asChild>
@@ -52,7 +64,7 @@ export function SidebarFooter({ isOpen }: { isOpen: boolean }) {
           <Ionicons
             name="log-out-outline"
             size={20}
-            color={theme.textSecondary}
+            color={theme.textLight}
           />
         </Pressable>
       </View>
@@ -60,7 +72,7 @@ export function SidebarFooter({ isOpen }: { isOpen: boolean }) {
   }
 
   return (
-    <View style={[styles.footer, { borderTopColor: theme.backgroundSelected }]}>
+    <View style={[styles.footer, { borderTopColor: "#066369" }]}>
       <Link href="/profile" asChild>
         <Pressable
           accessibilityRole="link"
@@ -69,13 +81,13 @@ export function SidebarFooter({ isOpen }: { isOpen: boolean }) {
         >
           <Image source={avatarSource} style={styles.avatar} />
           <View style={styles.userMeta}>
-            <Text numberOfLines={1} style={[styles.name, { color: theme.text }]}>
+            <Text numberOfLines={1} style={[styles.name, { color: theme.textLight }]}>
               {name || "UDepop member"}
             </Text>
             {school !== "" && (
               <Text
                 numberOfLines={1}
-                style={[styles.school, { color: theme.textSecondary }]}
+                style={[styles.school, { color: theme.textLight }]}
               >
                 {school}
               </Text>
@@ -92,7 +104,7 @@ export function SidebarFooter({ isOpen }: { isOpen: boolean }) {
         <Ionicons
           name="log-out-outline"
           size={20}
-          color={theme.textSecondary}
+          color={theme.textLight}
         />
       </Pressable>
     </View>

@@ -1,3 +1,5 @@
+// Chat context header showing the conversation participant and related listing.
+// The chat window uses it to orient buyers and sellers within a conversation.
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -40,7 +42,10 @@ export function ChatHeader({
         </Pressable>
       )}
 
-      <Avatar uri={conversation.otherUser?.profilePicture} size={44} />
+      <Avatar
+        uri={conversation.otherUser?.profilePictureUrl ?? conversation.otherUser?.profilePicture}
+        size={44}
+      />
 
       <View style={styles.person}>
         <Text numberOfLines={1} style={[styles.name, { color: theme.text }]}>

@@ -36,6 +36,9 @@ export default defineSchema({
     // Soft-delete marker used by markSold (keeps sold items out of `list`).
     sold: v.boolean(),
 
+    //Replace this with the actual call
+    followingOnly: v.optional(v.any()),
+
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -65,8 +68,8 @@ export default defineSchema({
     unreadCount: v.number(),
     unreadCountA: v.optional(v.number()),
     unreadCountB: v.optional(v.number()),
-
-    archived: v.boolean(),
+    archivedbyA: v.optional(v.boolean()),
+    archivedbyB: v.optional(v.boolean()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -80,8 +83,19 @@ export default defineSchema({
     body: v.string(),
     timestamp: v.number(),
     read: v.boolean(),
-    messageType: v.string(), // "text" | "image" | "system"
+    messageType: v.string(),
+    linkLabel: v.optional(v.string()),
+    linkPath: v.optional(v.string()), // "text" | "image" | "system"
   }).index("by_conversation_timestamp", ["conversationId", "timestamp"]),
+
+  follows: defineTable({
+    followerId: v.id("users"),
+    followingId: v.id("users"),
+    createdAt: v.number(),
+  })
+    .index("by_follower", ["followerId"])
+    .index("by_following", ["followingId"])
+    .index("by_pair", ["followerId", "followingId"]),
 
   reviews: defineTable({
     raterId: v.id("users"),
@@ -104,6 +118,15 @@ export default defineSchema({
     listingId: v.optional(v.id("listings")),
     conversationId: v.optional(v.id("conversations")),
     read: v.boolean(),
+    readAt: v.optional(v.number()),
     createdAt: v.number(),
-  }).index("by_user_createdAt", ["userId", "createdAt"]),
+    //Making these optionl because we're working on same server
+    actorId: v.optional(v.id("users")),
+    entityId: v.optional(v.string()),
+
+    snippet: v.optional(v.any()),
+    targetPath: v.optional(v.any()),
+  })
+    .index("by_user_createdAt", ["userId", "createdAt"])
+    .index("by_user_read_createdAt", ["userId", "read", "createdAt"]),
 });
