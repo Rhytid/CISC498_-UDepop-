@@ -126,5 +126,7 @@ export default defineSchema({
 
     snippet: v.optional(v.any()),
     targetPath: v.optional(v.any()),
-  }).index("by_user_createdAt", ["userId", "createdAt"]),
+  })
+    .index("by_user_createdAt", ["userId", "createdAt"])
+    .index("by_user_read_createdAt", ["userId", "read", "createdAt"]),
 });
