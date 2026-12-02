@@ -1,9 +1,8 @@
-// Signed-in user's profile, marketplace actions, and listing feed.
 import ItemCard from "@/features/listings/components/itemCard";
 import { NewItem } from "@/features/listings/components/newItem";
 import { useListingActions } from "@/features/listings/hooks/listingActions";
-import ProfilePicture from "@/shared/ui/profilePicture";
 import { useTheme } from "@/shared/hooks/use-theme";
+import ProfilePicture from "@/shared/ui/profilePicture";
 import { api } from "@convex/_generated/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery } from "convex/react";

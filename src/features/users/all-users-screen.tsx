@@ -22,9 +22,9 @@ export default function AllUsersScreen() {
   const theme = useTheme();
   const router = useRouter();
 
-  const [sortBy, setSortBy] = useState<
-    "username" | "reviews" | "listings"
-  >("username");
+  const [sortBy, setSortBy] = useState<"username" | "reviews" | "listings">(
+    "username",
+  );
   const [search, setSearch] = useState("");
   const [followingOnly, setFollowingOnly] = useState(false);
   const [followError, setFollowError] = useState<string | null>(null);
@@ -46,7 +46,7 @@ export default function AllUsersScreen() {
   );
 
   const usersShown = search.trim()
-    ? searchedUsers?.map((user) => ({
+    ? (searchedUsers?.map((user) => ({
         _id: user._id,
         username: user.username,
         pfp: user.profilePicture,
@@ -112,21 +112,49 @@ export default function AllUsersScreen() {
                 Discover other users
               </Text>
             </View>
-            </View>
-            <View style={[
+          </View>
+          <View
+            style={[
               styles.searchBar,
               {
                 backgroundColor: theme.backgroundElement,
                 borderColor: theme.backgroundSelected,
               },
-            ]}>
-              <Ionicons name="search-outline" size={23} color={theme.textSecondary}/>
-              <TextInput
-                placeholder="Search by name or username"
-                placeholderTextColor={theme.textSecondary}
-                value={search}
-                onChangeText={setSearch}
-                style={[styles.searchInput, { color: theme.text }]}
+            ]}
+          >
+            <Ionicons
+              name="search-outline"
+              size={23}
+              color={theme.textSecondary}
+            />
+            <TextInput
+              placeholder="Search by name or username"
+              placeholderTextColor={theme.textSecondary}
+              value={search}
+              onChangeText={setSearch}
+              style={[styles.searchInput, { color: theme.text }]}
+            ></TextInput>
+          </View>
+          <View style={styles.orgRow}>
+            <Text style={{ color: theme.textSecondary, fontSize: 16 }}>
+              Browse profiles
+            </Text>
+            <View
+              style={[
+                styles.pickerContainer,
+                { borderColor: theme.backgroundSelected },
+              ]}
+            >
+              <Picker
+                selectedValue={sortBy}
+                onValueChange={(value) => setSortBy(value)}
+                style={{
+                  width: "100%",
+                  height: 44,
+                  color: theme.text,
+                  backgroundColor: theme.backgroundElement,
+                  borderWidth: 0,
+                }}
               >
               </TextInput>
             </View>
@@ -190,7 +218,8 @@ export default function AllUsersScreen() {
               </View>
             </View>
           </View>
-        }
+        </View>
+      }
       ListEmptyComponent={
         search.trim() && searchedUsers === undefined ? (
           <ActivityIndicator />
@@ -344,19 +373,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 20,
   },
-  
+
   headerIcon: {
     backgroundColor: "#607D8B",
     padding: 12,
     borderRadius: 15,
   },
-  
+
   searchInput: {
     flex: 1,
     padding: 12,
     fontSize: 16,
   },
-  
+
   orgRow: {
     flexDirection: "row",
     justifyContent: "space-between",
