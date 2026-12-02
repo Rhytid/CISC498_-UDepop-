@@ -52,7 +52,7 @@ export default function AllUsersScreen() {
         pfp: user.profilePicture,
         firstName: user.firstName,
         lastName: user.lastName,
-      })) ?? []
+      })) ?? [])
     : results ?? [];
 
   const profilePictureIds = [
@@ -156,68 +156,63 @@ export default function AllUsersScreen() {
                   borderWidth: 0,
                 }}
               >
-              </TextInput>
-            </View>
-            <View style={{ flexDirection: "row", gap: 8, marginBottom: 16 }}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: !followingOnly }}
-                onPress={() => setFollowingOnly(false)}
-                style={{
-                  paddingHorizontal: 14,
-                  paddingVertical: 9,
-                  borderRadius: 18,
-                  backgroundColor: followingOnly ? theme.backgroundElement : theme.primary,
-                }}
-              >
-                <Text style={{ color: followingOnly ? theme.text : theme.textLight, fontWeight: "700" }}>
-                  All users
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: followingOnly }}
-                onPress={() => setFollowingOnly(true)}
-                style={{
-                  paddingHorizontal: 14,
-                  paddingVertical: 9,
-                  borderRadius: 18,
-                  backgroundColor: followingOnly ? theme.primary : theme.backgroundElement,
-                }}
-              >
-                <Text style={{ color: followingOnly ? theme.textLight : theme.text, fontWeight: "700" }}>
-                  Following
-                </Text>
-              </Pressable>
-            </View>
-            {followError ? (
-              <Text style={{ color: "#dc2626", marginBottom: 12 }}>{followError}</Text>
-            ) : null}
-            <View style={styles.orgRow}>
-              <Text style={{ color: theme.textSecondary, fontSize: 16 }}>
-                Browse profiles
-              </Text>
-              <View style={[styles.pickerContainer, { borderColor: theme.backgroundSelected },
-                ]}
-              >
-                <Picker
-                  selectedValue={sortBy}
-                  onValueChange={(value) => setSortBy(value)}
-                  style={{
-                    width: "100%",
-                    height: 44,
-                    color: theme.text,
-                    backgroundColor: theme.backgroundElement,
-                    borderWidth: 0,
-                  }}
-                >
-                  <Picker.Item label="Username (A-Z)" value="username"/>
-                  <Picker.Item label="Highest Rated" value="reviews"/>
-                  <Picker.Item label="Most Listings" value="listings"/>
-                </Picker>
-              </View>
+                <Picker.Item label="Username (A-Z)" value="username" />
+                <Picker.Item label="Highest Rated" value="reviews" />
+                <Picker.Item label="Most Listings" value="listings" />
+              </Picker>
             </View>
           </View>
+          <View style={{ flexDirection: "row", gap: 8, marginBottom: 16 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: !followingOnly }}
+              onPress={() => setFollowingOnly(false)}
+              style={{
+                paddingHorizontal: 14,
+                paddingVertical: 9,
+                borderRadius: 18,
+                backgroundColor: followingOnly
+                  ? theme.backgroundElement
+                  : theme.primary,
+              }}
+            >
+              <Text
+                style={{
+                  color: followingOnly ? theme.text : theme.textLight,
+                  fontWeight: "700",
+                }}
+              >
+                All users
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: followingOnly }}
+              onPress={() => setFollowingOnly(true)}
+              style={{
+                paddingHorizontal: 14,
+                paddingVertical: 9,
+                borderRadius: 18,
+                backgroundColor: followingOnly
+                  ? theme.primary
+                  : theme.backgroundElement,
+              }}
+            >
+              <Text
+                style={{
+                  color: followingOnly ? theme.textLight : theme.text,
+                  fontWeight: "700",
+                }}
+              >
+                Following
+              </Text>
+            </Pressable>
+          </View>
+          {followError ? (
+            <Text style={{ color: "#dc2626", marginBottom: 12 }}>
+              {followError}
+            </Text>
+          ) : null}
         </View>
       }
       ListEmptyComponent={
