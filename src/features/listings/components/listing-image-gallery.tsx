@@ -129,7 +129,7 @@ export function ListingImageGallery({
                 accessibilityRole="button"
                 accessibilityLabel="Previous listing photo"
                 onPress={() => setIndex((current) => current - 1)}
-                style={[styles.arrow, styles.leftArrow]}
+                style={[styles.arrow, styles.leftArrow, { backgroundColor: theme.backgroundElement }]}
               >
                 <Ionicons name="chevron-back" size={20} color={theme.text} />
               </Pressable>
@@ -139,7 +139,7 @@ export function ListingImageGallery({
                 accessibilityRole="button"
                 accessibilityLabel="Next listing photo"
                 onPress={() => setIndex((current) => current + 1)}
-                style={[styles.arrow, styles.rightArrow]}
+                style={[styles.arrow, styles.rightArrow, { backgroundColor: theme.backgroundElement }]}
               >
                 <Ionicons name="chevron-forward" size={20} color={theme.text} />
               </Pressable>

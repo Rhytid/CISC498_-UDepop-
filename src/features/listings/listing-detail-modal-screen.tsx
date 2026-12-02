@@ -18,7 +18,6 @@ import {
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { BookmarkToggleButton } from "@/features/bookmarks/components/bookmark-toggle-button";
-import EditListingButton from "@/features/listings/components/itemEditing";
 import { ListingDetailsContent } from "@/features/listings/components/listing-details-content";
 import { ListingImageGallery } from "@/features/listings/components/listing-image-gallery";
 import MessageButton from "@/features/messaging/components/CallingMessagePopup";
@@ -79,18 +78,33 @@ export default function ListingDetailModalScreen() {
     api.listings.listByUser,
     listing ? { userId: listing.ownerId } : "skip",
   );
-  const photoIds = useMemo(
-    () =>
+  const sellerProfilePicture = listing?.seller?.profilePicture;
+  const storageIds = useMemo(() => {
+    const ids =
       listing?.photos.filter(
         (photo) =>
           !photo.startsWith("http://") && !photo.startsWith("https://"),
-      ) ?? [],
-    [listing?.photos],
-  );
+      ) ?? [];
+    if (
+      sellerProfilePicture &&
+      !sellerProfilePicture.startsWith("http://") &&
+      !sellerProfilePicture.startsWith("https://") &&
+      !ids.includes(sellerProfilePicture)
+    ) {
+      ids.push(sellerProfilePicture);
+    }
+    return ids;
+  }, [listing?.photos, sellerProfilePicture]);
   const photoUrls = useQuery(
     api.storage.getUrls,
-    photoIds.length > 0 ? { storageIds: photoIds } : "skip",
+    storageIds.length > 0 ? { storageIds } : "skip",
   );
+  const sellerProfilePictureUrl = sellerProfilePicture
+    ? sellerProfilePicture.startsWith("http://") ||
+      sellerProfilePicture.startsWith("https://")
+      ? sellerProfilePicture
+      : photoUrls?.[sellerProfilePicture]
+    : null;
   const follow = useMutation(api.follows.follow);
   const unfollow = useMutation(api.follows.unfollow);
   const markSold = useMutation(api.listings.markSold);
@@ -386,6 +400,7 @@ export default function ListingDetailModalScreen() {
                 <ListingDetailsContent
                   listing={listing}
                   photoUrls={photoUrls ?? undefined}
+                  sellerProfilePictureUrl={sellerProfilePictureUrl}
                   showGallery={false}
                   sellerAction={sellerAction}
                   onSellerPress={(sellerId) =>
@@ -416,7 +431,37 @@ export default function ListingDetailModalScreen() {
                     </MessageButton>
                   ) : (
                     <>
-                      <EditListingButton listingId={listing._id} replace />
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Edit listing"
+                        onPress={() =>
+                          router.replace({
+                            pathname: "/listing-editor",
+                            params: { listingId: listing._id },
+                          })
+                        }
+                        style={[
+                          styles.secondaryAction,
+                          {
+                            borderColor: theme.backgroundElement,
+                            backgroundColor: theme.backgroundElement,
+                          },
+                        ]}
+                      >
+                        <Ionicons
+                          name="create-outline"
+                          size={18}
+                          color={theme.text}
+                        />
+                        <Text
+                          style={[
+                            styles.actionText,
+                            { color: theme.text },
+                          ]}
+                        >
+                          Edit
+                        </Text>
+                      </Pressable>
                       <Pressable
                         accessibilityRole="button"
                         onPress={() => void toggleSold()}

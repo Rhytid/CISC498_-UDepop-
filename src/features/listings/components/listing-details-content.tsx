@@ -29,6 +29,7 @@ type ListingDetailsData = Doc<"listings"> & {
 export function ListingDetailsContent({
   listing,
   photoUrls,
+  sellerProfilePictureUrl,
   initiallySaved,
   showGallery = true,
   sellerAction,
@@ -39,6 +40,7 @@ export function ListingDetailsContent({
 }: {
   listing: SavedListing | ListingDetailsData;
   photoUrls?: Record<string, string | null>;
+  sellerProfilePictureUrl?: string | null;
   initiallySaved?: boolean;
   showGallery?: boolean;
   sellerAction?: React.ReactNode;
@@ -112,7 +114,10 @@ export function ListingDetailsContent({
           }}
           style={({ pressed }) => [styles.sellerLink, pressed && styles.pressed]}
         >
-          <Avatar uri={listing.seller?.profilePicture} size={42} />
+          <Avatar
+            uri={sellerProfilePictureUrl ?? listing.seller?.profilePicture}
+            size={42}
+          />
           <View style={styles.sellerInfo}>
             <Text style={[styles.sellerName, { color: theme.text }]}>
               {listing.seller?.username
