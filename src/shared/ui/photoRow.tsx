@@ -14,7 +14,7 @@ import {
 import { api } from "@convex/_generated/api";
 import { Id } from "@convex/_generated/dataModel";
 
-export default function PhotoRow({ photos }: { photos?: string[] }) {
+export default function PhotoRow({ photos, height = 200 }: { photos?: string[]; height?: number }) {
 	const [index, setIndex] = React.useState(0);
 
 	const hasPhotos = !!photos && photos.length > 0;
@@ -27,8 +27,8 @@ export default function PhotoRow({ photos }: { photos?: string[] }) {
 
 	if (!hasPhotos) {
 		return (
-		<View>
-			<Image source={require("@/assets/images/no-image.jpg")} style={styles.image} />
+      <View>
+            <Image source={require("@/assets/images/no-image.jpg")} style={[styles.image, { height }]} />
 		</View>
 		);
 	}
@@ -55,15 +55,15 @@ export default function PhotoRow({ photos }: { photos?: string[] }) {
 
 			{/* Photo */}
 			{uri === undefined ? (
-				<View style={styles.photoPlaceholder}>
+        <View style={[styles.photoPlaceholder, { height }]}>
 					<ActivityIndicator size="small" />
 				</View>
 			) : uri === null ? (
-				<View style={styles.photoPlaceholder}>
+        <View style={[styles.photoPlaceholder, { height }]}>
 					<Image source={require("@/assets/images/no-image.jpg")}></Image>
 				</View>
 			) : (
-				<Image source={{ uri }} style={styles.image} />
+        <Image source={{ uri }} style={[styles.image, { height }]} />
 			)}
 
 			{/* Right arrow */}
@@ -85,17 +85,16 @@ const styles = StyleSheet.create({
 		height: 200,
 		resizeMode: "cover",
 		backgroundColor: "#fff",
-		marginBottom: 20,
+		marginBottom: 0,
 		borderRadius: 10,
 	},
 	photoPlaceholder: {
-		width: 120,
+		width: "100%",
 		height: 90,
 		borderRadius: 6,
 		backgroundColor: "#f7f7f7",
 		alignItems: "center",
 		justifyContent: "center",
-		marginRight: 8,
 	},
 	moreWrap: {
 		width: 40,
