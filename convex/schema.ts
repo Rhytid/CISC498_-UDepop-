@@ -66,7 +66,10 @@ export default defineSchema({
     unreadCountA: v.optional(v.number()),
     unreadCountB: v.optional(v.number()),
 
-    archived: v.boolean(),
+    // Existing deployments may still have per-participant archive flags.
+    archived: v.optional(v.boolean()),
+    archivedbyA: v.optional(v.boolean()),
+    archivedbyB: v.optional(v.boolean()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
