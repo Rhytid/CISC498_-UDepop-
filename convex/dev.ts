@@ -56,7 +56,8 @@ export const seed = mutation({
       price: 40,
       tags: ["textbook", "math"],
       photos: [],
-      searchText: "calculus textbook no highlighting, 8th edition. textbook math",
+      searchText:
+        "calculus textbook no highlighting, 8th edition. textbook math",
       sold: false,
       createdAt: now + 1,
       updatedAt: now + 1,
@@ -77,7 +78,8 @@ export const seed = mutation({
       unreadCount: 1,
       unreadCountA: userA === alice ? 1 : 0,
       unreadCountB: userB === alice ? 1 : 0,
-      archived: false,
+      archivedbyA: false,
+      archivedbyB: false,
       createdAt: now,
       updatedAt: now,
     });
@@ -107,6 +109,7 @@ export const seed = mutation({
       conversationId: conversation,
       read: false,
       createdAt: now,
+      readAt: now,
     });
 
     return { seeded: true };

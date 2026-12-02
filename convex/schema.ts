@@ -36,6 +36,9 @@ export default defineSchema({
     // Soft-delete marker used by markSold (keeps sold items out of `list`).
     sold: v.boolean(),
 
+    //Replace this with the actual call
+    followingOnly: v.optional(v.any()),
+
     createdAt: v.number(),
     updatedAt: v.number(),
   })

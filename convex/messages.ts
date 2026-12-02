@@ -17,6 +17,7 @@ export const list = query({
       return null;
     }
     const conversation = await ctx.db.get(args.conversationId);
+
     if (conversation === null) {
       throw new Error("Conversation not found");
     }
@@ -168,7 +169,7 @@ export const remove = mutation({
     const me = await requireUser(ctx);
     const message = await ctx.db.get(args.id);
     if (message === null) {
-      throw new Error("Message not found");
+      return null;
     }
     if (message.senderId !== me._id) {
       throw new Error("You can only delete your own messages");
@@ -228,3 +229,6 @@ export const attachImage = mutation({
     return await ctx.db.get(messageId);
   },
 });
+function useQuery(deleted: any) {
+  throw new Error("Function not implemented.");
+}

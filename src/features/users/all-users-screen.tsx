@@ -22,9 +22,9 @@ export default function AllUsersScreen() {
   const theme = useTheme();
   const router = useRouter();
 
-  const [sortBy, setSortBy] = useState<
-    "username" | "reviews" | "listings"
-  >("username");
+  const [sortBy, setSortBy] = useState<"username" | "reviews" | "listings">(
+    "username",
+  );
   const [search, setSearch] = useState("");
   const [followingOnly, setFollowingOnly] = useState(false);
   const [followError, setFollowError] = useState<string | null>(null);
@@ -46,13 +46,13 @@ export default function AllUsersScreen() {
   );
 
   const usersShown = search.trim()
-    ? searchedUsers?.map((user) => ({
+    ? (searchedUsers?.map((user) => ({
         _id: user._id,
         username: user.username,
         pfp: user.profilePicture,
         firstName: user.firstName,
         lastName: user.lastName,
-      })) ?? []
+      })) ?? [])
     : results ?? [];
 
   const profilePictureIds = [
@@ -112,85 +112,109 @@ export default function AllUsersScreen() {
                 Discover other users
               </Text>
             </View>
-            </View>
-            <View style={[
+          </View>
+          <View
+            style={[
               styles.searchBar,
               {
                 backgroundColor: theme.backgroundElement,
                 borderColor: theme.backgroundSelected,
               },
-            ]}>
-              <Ionicons name="search-outline" size={23} color={theme.textSecondary}/>
-              <TextInput
-                placeholder="Search by name or username"
-                placeholderTextColor={theme.textSecondary}
-                value={search}
-                onChangeText={setSearch}
-                style={[styles.searchInput, { color: theme.text }]}
-              >
-              </TextInput>
-            </View>
-            <View style={{ flexDirection: "row", gap: 8, marginBottom: 16 }}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: !followingOnly }}
-                onPress={() => setFollowingOnly(false)}
+            ]}
+          >
+            <Ionicons
+              name="search-outline"
+              size={23}
+              color={theme.textSecondary}
+            />
+            <TextInput
+              placeholder="Search by name or username"
+              placeholderTextColor={theme.textSecondary}
+              value={search}
+              onChangeText={setSearch}
+              style={[styles.searchInput, { color: theme.text }]}
+            ></TextInput>
+          </View>
+          <View style={styles.orgRow}>
+            <Text style={{ color: theme.textSecondary, fontSize: 16 }}>
+              Browse profiles
+            </Text>
+            <View
+              style={[
+                styles.pickerContainer,
+                { borderColor: theme.backgroundSelected },
+              ]}
+            >
+              <Picker
+                selectedValue={sortBy}
+                onValueChange={(value) => setSortBy(value)}
                 style={{
-                  paddingHorizontal: 14,
-                  paddingVertical: 9,
-                  borderRadius: 18,
-                  backgroundColor: followingOnly ? theme.backgroundElement : theme.primary,
+                  width: "100%",
+                  height: 44,
+                  color: theme.text,
+                  backgroundColor: theme.backgroundElement,
+                  borderWidth: 0,
                 }}
               >
-                <Text style={{ color: followingOnly ? theme.text : theme.textLight, fontWeight: "700" }}>
-                  All users
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: followingOnly }}
-                onPress={() => setFollowingOnly(true)}
-                style={{
-                  paddingHorizontal: 14,
-                  paddingVertical: 9,
-                  borderRadius: 18,
-                  backgroundColor: followingOnly ? theme.primary : theme.backgroundElement,
-                }}
-              >
-                <Text style={{ color: followingOnly ? theme.textLight : theme.text, fontWeight: "700" }}>
-                  Following
-                </Text>
-              </Pressable>
-            </View>
-            {followError ? (
-              <Text style={{ color: "#dc2626", marginBottom: 12 }}>{followError}</Text>
-            ) : null}
-            <View style={styles.orgRow}>
-              <Text style={{ color: theme.textSecondary, fontSize: 16 }}>
-                Browse profiles
-              </Text>
-              <View style={[styles.pickerContainer, { borderColor: theme.backgroundSelected },
-                ]}
-              >
-                <Picker
-                  selectedValue={sortBy}
-                  onValueChange={(value) => setSortBy(value)}
-                  style={{
-                    width: "100%",
-                    height: 44,
-                    color: theme.text,
-                    backgroundColor: theme.backgroundElement,
-                    borderWidth: 0,
-                  }}
-                >
-                  <Picker.Item label="Username (A-Z)" value="username"/>
-                  <Picker.Item label="Highest Rated" value="reviews"/>
-                  <Picker.Item label="Most Listings" value="listings"/>
-                </Picker>
-              </View>
+                <Picker.Item label="Username (A-Z)" value="username" />
+                <Picker.Item label="Highest Rated" value="reviews" />
+                <Picker.Item label="Most Listings" value="listings" />
+              </Picker>
             </View>
           </View>
-        }
+          <View style={{ flexDirection: "row", gap: 8, marginBottom: 16 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: !followingOnly }}
+              onPress={() => setFollowingOnly(false)}
+              style={{
+                paddingHorizontal: 14,
+                paddingVertical: 9,
+                borderRadius: 18,
+                backgroundColor: followingOnly
+                  ? theme.backgroundElement
+                  : theme.primary,
+              }}
+            >
+              <Text
+                style={{
+                  color: followingOnly ? theme.text : theme.textLight,
+                  fontWeight: "700",
+                }}
+              >
+                All users
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: followingOnly }}
+              onPress={() => setFollowingOnly(true)}
+              style={{
+                paddingHorizontal: 14,
+                paddingVertical: 9,
+                borderRadius: 18,
+                backgroundColor: followingOnly
+                  ? theme.primary
+                  : theme.backgroundElement,
+              }}
+            >
+              <Text
+                style={{
+                  color: followingOnly ? theme.textLight : theme.text,
+                  fontWeight: "700",
+                }}
+              >
+                Following
+              </Text>
+            </Pressable>
+          </View>
+          {followError ? (
+            <Text style={{ color: "#dc2626", marginBottom: 12 }}>
+              {followError}
+            </Text>
+          ) : null}
+        </View>
+      }
       ListEmptyComponent={
         search.trim() && searchedUsers === undefined ? (
           <ActivityIndicator />
@@ -344,19 +368,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 20,
   },
-  
+
   headerIcon: {
     backgroundColor: "#607D8B",
     padding: 12,
     borderRadius: 15,
   },
-  
+
   searchInput: {
     flex: 1,
     padding: 12,
     fontSize: 16,
   },
-  
+
   orgRow: {
     flexDirection: "row",
     justifyContent: "space-between",
