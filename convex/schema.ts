@@ -88,6 +88,15 @@ export default defineSchema({
     linkPath: v.optional(v.string()), // "text" | "image" | "system"
   }).index("by_conversation_timestamp", ["conversationId", "timestamp"]),
 
+  follows: defineTable({
+    followerId: v.id("users"),
+    followingId: v.id("users"),
+    createdAt: v.number(),
+  })
+    .index("by_follower", ["followerId"])
+    .index("by_following", ["followingId"])
+    .index("by_pair", ["followerId", "followingId"]),
+
   reviews: defineTable({
     raterId: v.id("users"),
     rateeId: v.id("users"),
@@ -113,6 +122,8 @@ export default defineSchema({
     createdAt: v.number(),
     //Making these optionl because we're working on same server
     actorId: v.optional(v.id("users")),
+    entityId: v.optional(v.string()),
+
     snippet: v.optional(v.any()),
     targetPath: v.optional(v.any()),
   }).index("by_user_createdAt", ["userId", "createdAt"]),
