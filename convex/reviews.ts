@@ -49,8 +49,10 @@ export const create = mutation({
 
     await notify(ctx, {
       userId: rateeId,
+      actorId: rater._id,
       type: "review",
       body: `${rater.firstName} ${rater.lastName} left you a ${args.score}-star review`,
+      snippet: args.comment?.trim() || `${args.score} out of 5 stars`,
       listingId: args.listingId,
     });
 

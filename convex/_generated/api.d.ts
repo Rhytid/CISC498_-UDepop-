@@ -11,6 +11,7 @@
 import type * as auth from "../auth.js";
 import type * as conversations from "../conversations.js";
 import type * as dev from "../dev.js";
+import type * as follows from "../follows.js";
 import type * as http from "../http.js";
 import type * as lib from "../lib.js";
 import type * as listings from "../listings.js";
@@ -33,6 +34,7 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   conversations: typeof conversations;
   dev: typeof dev;
+  follows: typeof follows;
   http: typeof http;
   lib: typeof lib;
   listings: typeof listings;

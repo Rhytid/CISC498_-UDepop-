@@ -86,18 +86,26 @@ export async function notify(
   ctx: MutationCtx,
   args: {
     userId: Id<"users">;
-    type: "message" | "review" | "sold";
+    actorId?: Id<"users">;
+    type: "message" | "review" | "price_drop" | "sold" | "follow" | "NEW_LISTING";
     body: string;
+    snippet?: string;
     listingId?: Id<"listings">;
     conversationId?: Id<"conversations">;
+    entityId?: string;
+    targetPath?: string;
   },
 ) {
   await ctx.db.insert("notifications", {
     userId: args.userId,
+    ...(args.actorId ? { actorId: args.actorId } : {}),
     type: args.type,
     body: args.body,
+    ...(args.snippet ? { snippet: args.snippet } : {}),
     listingId: args.listingId,
     conversationId: args.conversationId,
+    ...(args.entityId ? { entityId: args.entityId } : {}),
+    ...(args.targetPath ? { targetPath: args.targetPath } : {}),
     read: false,
     createdAt: Date.now(),
     readAt: Date.now(),
