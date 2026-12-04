@@ -18,6 +18,7 @@ import type { Doc, Id } from "@convex/_generated/dataModel";
 import { BookmarkToggleButton } from "@/features/bookmarks/components/bookmark-toggle-button";
 import MessageButton from "@/features/messaging/components/CallingMessagePopup";
 import { cacheListingPreview } from "@/features/listings/listing-preview-cache";
+import { ListingEditorModal } from "@/features/listings/listing-editor-screen";
 import PhotoRow from "@/shared/ui/photoRow";
 import { useTheme } from "@/shared/hooks/use-theme";
 
@@ -47,6 +48,7 @@ export default function ItemCard({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const seller = useQuery(api.users.getById, { userId: listing.ownerId });
   const markSoldMutation = useMutation(api.listings.markSold);
   const removeListingMutation = useMutation(api.listings.remove);
@@ -118,6 +120,7 @@ export default function ItemCard({
   const title = listing.title;
 
   return (
+    <>
     <View style={[styles.card, { width: cardWidth ?? 340, backgroundColor: theme.backgroundElement, borderColor: theme.text }]}>
       <Pressable
         accessibilityRole="button"
@@ -164,7 +167,7 @@ export default function ItemCard({
       {isOwner ? (
         <View style={styles.actions}>
           <ActionButton label="Mark As Sold" icon="checkmark-circle-outline" onPress={() => void markSold()} disabled={busy || listing.sold} theme={theme} />
-          <ActionButton label="Edit Listing" icon="create-outline" onPress={() => onEditListing ? onEditListing(listing._id) : router.push({ pathname: "/listing-editor", params: { listingId: listing._id } } as Href)} theme={theme} />
+          <ActionButton label="Edit Listing" icon="create-outline" onPress={() => onEditListing ? onEditListing(listing._id) : setEditing(true)} theme={theme} />
           <ActionButton label="Delete" icon="trash-outline" danger onPress={deleteListing} theme={theme} />
         </View>
       ) : (
@@ -182,6 +185,12 @@ export default function ItemCard({
       )}
       {actionError ? <Text accessibilityRole="alert" style={styles.error}>{actionError}</Text> : null}
     </View>
+    <ListingEditorModal
+      listingId={listing._id}
+      visible={editing}
+      onClose={() => setEditing(false)}
+    />
+    </>
   );
 }
 

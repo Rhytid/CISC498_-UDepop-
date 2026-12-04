@@ -1,31 +1,29 @@
 // Owner-only listing edit affordance that navigates to the listing editor route.
 // Listing cards use it to connect a displayed listing to its edit flow.
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import { Pressable, StyleSheet } from "react-native";
-import { Id } from "@convex/_generated/dataModel";
+import type { Id } from "@convex/_generated/dataModel";
+import { ListingEditorModal } from "@/features/listings/listing-editor-screen";
 
 export default function EditListingButton({
   listingId,
-  replace = false,
 }: {
   listingId: Id<"listings">;
-  replace?: boolean;
 }) {
-  const onPress = () => {
-    const destination = {
-      pathname: "/listing-editor",
-      params: { listingId },
-    } as const;
-    if (replace) router.replace(destination);
-    else router.push(destination);
-  };
+  const [editing, setEditing] = useState(false);
 
   return (
-    <Pressable onPress={onPress} style={styles.button}>
-      <Ionicons name="create-outline" size={40} />
-    </Pressable>
+    <>
+      <Pressable onPress={() => setEditing(true)} style={styles.button}>
+        <Ionicons name="create-outline" size={40} />
+      </Pressable>
+      <ListingEditorModal
+        listingId={listingId}
+        visible={editing}
+        onClose={() => setEditing(false)}
+      />
+    </>
   );
 }
 const styles = StyleSheet.create({
