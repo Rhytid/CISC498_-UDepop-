@@ -2,7 +2,7 @@
 // Currently lets the user change the theme used across marketplace screens.
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
@@ -29,6 +29,9 @@ export default function SettingsScreen() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
 
   return (
     <ScrollView
@@ -187,6 +190,58 @@ export default function SettingsScreen() {
             color={theme.text}
           />  
         </Pressable>
+        {passwordEdit && (
+          <View style={styles.passwordField}>
+            <View style={[styles.passwordInputContainer, { borderColor: passwordFocused ? "#607D8B" : theme.backgroundSelected }, ]}>
+              <TextInput
+                style={[styles.passwordInput, { color: theme.text, flex: 1, borderWidth: 0, }]}
+                placeholder="Current Password"
+                placeholderTextColor={theme.textSecondary}
+                secureTextEntry={!showCurrentPassword}
+                value={currentPassword}
+                onChangeText={setCurrentPassword}
+                autoCapitalize="none"
+                onFocus={() => setPasswordFocused(true)}
+                onBlur={() => setPasswordFocused(false)}
+              />
+              <Pressable
+                style={{ padding: Spacing.two }}
+                onPress={() => setShowCurrentPassword(!showCurrentPassword)}
+                accessibilityRole="button"
+                accessibilityLabel={showCurrentPassword ? "Hide password" : "Show password"}
+              >
+                <Ionicons
+                  name={showCurrentPassword ? "eye-off-outline" : "eye-outline"}
+                  size={22}
+                  color={theme.textSecondary}
+                />
+              </Pressable>
+            </View>
+            <View style={[ styles.passwordInputContainer, { borderColor: theme.backgroundSelected },]}>
+              <TextInput
+                style={[styles.passwordInput, { color: theme.text, flex: 1 }]}
+                placeholder="New Password"
+                placeholderTextColor={theme.textSecondary}
+                secureTextEntry={!showNewPassword}
+                value={newPassword}
+                onChangeText={setNewPassword}
+                autoCapitalize="none"
+              />
+              <Pressable
+                onPress={() => setShowNewPassword(!showNewPassword)}
+                accessibilityRole="button"
+                accessibilityLabel={showNewPassword ? "Hide password" : "Show password"}
+                style={{ padding: Spacing.two }}
+              >
+                <Ionicons
+                  name={showNewPassword ? "eye-off-outline" : "eye-outline"}
+                  size={22}
+                  color={theme.textSecondary}
+                />
+              </Pressable>
+            </View>
+          </View>
+        )}
       </View>
     </ScrollView>
   );
@@ -236,5 +291,23 @@ const styles = StyleSheet.create({
   sectionName: {
     fontSize: 19,
     fontWeight: "700",
+  },
+  passwordField: {
+    gap: Spacing.two,
+    width: "100%",
+    maxWidth: 500,
+  },
+  passwordInput: {
+    borderWidth: 0,
+    padding: Spacing.three,
+    fontSize: 15,
+    outlineWidth: 0,
+  },
+  passwordInputContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: Spacing.three,
   },
 });
