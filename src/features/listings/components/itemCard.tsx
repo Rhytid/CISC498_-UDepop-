@@ -136,7 +136,7 @@ export default function ItemCard({
     <AnimatedPressable
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
-      style={[styles.card, animatedCardStyle, { width: cardWidth ?? 340, backgroundColor: theme.backgroundElement, borderColor: theme.text }]}
+      style={[styles.card, animatedCardStyle, { width: cardWidth ?? 340, backgroundColor: theme.backgroundElement, borderColor: theme.backgroundElement }]}
     >
       <Pressable
         accessibilityRole="button"
