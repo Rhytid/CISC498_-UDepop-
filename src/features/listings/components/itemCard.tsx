@@ -12,6 +12,10 @@ import {
   Text,
   View,
 } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  withTiming,
+} from "react-native-reanimated";
 
 import { api } from "@convex/_generated/api";
 import type { Doc, Id } from "@convex/_generated/dataModel";
@@ -21,6 +25,8 @@ import { cacheListingPreview } from "@/features/listings/listing-preview-cache";
 import { ListingEditorModal } from "@/features/listings/listing-editor-screen";
 import PhotoRow from "@/shared/ui/photoRow";
 import { useTheme } from "@/shared/hooks/use-theme";
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export interface ItemCardProps {
   listing: Doc<"listings">;
@@ -46,6 +52,12 @@ export default function ItemCard({
 }: ItemCardProps) {
   const theme = useTheme();
   const router = useRouter();
+  const [hovered, setHovered] = useState(false);
+  const animatedCardStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: withTiming(hovered ? -4 : 0, { duration: 160 }) },
+    ],
+  }), [hovered]);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -121,7 +133,11 @@ export default function ItemCard({
 
   return (
     <>
-    <View style={[styles.card, { width: cardWidth ?? 340, backgroundColor: theme.backgroundElement, borderColor: theme.text }]}>
+    <AnimatedPressable
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      style={[styles.card, animatedCardStyle, { width: cardWidth ?? 340, backgroundColor: theme.backgroundElement, borderColor: theme.text }]}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`View ${title}`}
@@ -135,19 +151,16 @@ export default function ItemCard({
           </Text>
           <Text style={[styles.price, { color: theme.text }]}>${listing.price.toFixed(2)}</Text>
         </View>
-        <Text numberOfLines={3} style={[styles.description, { color: theme.text }]}>{listing.description}</Text>
       </Pressable>
 
-      {!!listing.tags.length && (
-        <View style={styles.tags}>
-          {listing.tags.slice(0, 5).map((tag, index) => (
-            <View key={`${tag}-${index}`} style={[styles.tag, { backgroundColor: theme.background }]}>
-              <Text numberOfLines={1} style={[styles.tagText, { color: theme.text }]}>#{tag.replace(/^#/, "")}</Text>
-            </View>
-          ))}
-          {listing.tags.length > 5 && <View style={[styles.tag, { backgroundColor: theme.background }]}><Text style={[styles.tagText, { color: theme.text }]}>…</Text></View>}
-        </View>
-      )}
+      <View style={styles.tags}>
+        {listing.tags.slice(0, 5).map((tag, index) => (
+          <View key={`${tag}-${index}`} style={[styles.tag, { backgroundColor: theme.background }]}>
+            <Text numberOfLines={1} style={[styles.tagText, { color: theme.text }]}>#{tag.replace(/^#/, "")}</Text>
+          </View>
+        ))}
+        {listing.tags.length > 5 && <View style={[styles.tag, { backgroundColor: theme.background }]}><Text style={[styles.tagText, { color: theme.text }]}>…</Text></View>}
+      </View>
 
       <View style={styles.sellerRow}>
         {sellerPicture ? (
@@ -166,8 +179,8 @@ export default function ItemCard({
       <View style={[styles.divider, { backgroundColor: theme.primary }]} />
       {isOwner ? (
         <View style={styles.actions}>
-          <ActionButton label="Mark As Sold" icon="checkmark-circle-outline" onPress={() => void markSold()} disabled={busy || listing.sold} theme={theme} />
-          <ActionButton label="Edit Listing" icon="create-outline" onPress={() => onEditListing ? onEditListing(listing._id) : setEditing(true)} theme={theme} />
+          <ActionButton label="Edit" icon="create-outline" onPress={() => onEditListing ? onEditListing(listing._id) : setEditing(true)} theme={theme} />
+          <ActionButton label="Mark Sold" icon="checkmark-circle-outline" onPress={() => void markSold()} disabled={busy || listing.sold} theme={theme} />
           <ActionButton label="Delete" icon="trash-outline" danger onPress={deleteListing} theme={theme} />
         </View>
       ) : (
@@ -184,7 +197,7 @@ export default function ItemCard({
         )
       )}
       {actionError ? <Text accessibilityRole="alert" style={styles.error}>{actionError}</Text> : null}
-    </View>
+    </AnimatedPressable>
     <ListingEditorModal
       listingId={listing._id}
       visible={editing}
@@ -203,9 +216,9 @@ function ActionButton({ label, icon, onPress, disabled, danger, theme }: {
   theme: ReturnType<typeof useTheme>;
 }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.actionButton, { backgroundColor: theme.primary }, disabled && styles.disabled, pressed && styles.pressed]}>
-      <Ionicons name={icon} size={17} color={danger ? "#9e3434" : "#fff"} />
-      <Text numberOfLines={1} style={[styles.actionText, danger && styles.dangerText]}>{label}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.actionButton, danger ? { backgroundColor: theme.accentDark } : { backgroundColor: theme.primary }, disabled && styles.disabled, pressed && styles.pressed]}>
+      <Ionicons name={icon} size={17} color={theme.textLight} />
+      <Text numberOfLines={1} style={styles.actionText}>{label}</Text>
     </Pressable>
   );
 }
@@ -218,7 +231,7 @@ const styles = StyleSheet.create({
   price: { fontSize: 20, fontWeight: "800", paddingTop: 1 },
   sold: { color: "#a33b35", fontWeight: "700" },
   description: { minHeight: 44, fontSize: 14, lineHeight: 20 },
-  tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
+  tags: { minHeight: 24, flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
   tag: { maxWidth: "38%", borderRadius: 16, paddingHorizontal: 10, paddingVertical: 5 },
   tagText: { fontSize: 12, fontWeight: "600" },
   sellerRow: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 },

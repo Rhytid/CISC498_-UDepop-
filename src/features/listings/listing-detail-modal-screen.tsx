@@ -441,20 +441,20 @@ export default function ListingDetailModalScreen() {
                         style={[
                           styles.secondaryAction,
                           {
-                            borderColor: theme.backgroundElement,
-                            backgroundColor: theme.backgroundElement,
+                            borderColor: theme.primary,
+                            backgroundColor: theme.primary,
                           },
                         ]}
                       >
                         <Ionicons
                           name="create-outline"
                           size={18}
-                          color={theme.text}
+                          color={theme.textLight}
                         />
                         <Text
                           style={[
                             styles.actionText,
-                            { color: theme.text },
+                            { color: theme.textLight },
                           ]}
                         >
                           Edit
