@@ -2,7 +2,7 @@
 // Currently lets the user change the theme used across marketplace screens.
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
@@ -29,8 +29,9 @@ export default function SettingsScreen() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showCurrPassword, setShowCurrPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfPassword, setShowConfPassword] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
 
   return (
@@ -197,7 +198,7 @@ export default function SettingsScreen() {
                 style={[styles.passwordInput, { color: theme.text, flex: 1, borderWidth: 0, }]}
                 placeholder="Current Password"
                 placeholderTextColor={theme.textSecondary}
-                secureTextEntry={!showCurrentPassword}
+                secureTextEntry={!showCurrPassword}
                 value={currentPassword}
                 onChangeText={setCurrentPassword}
                 autoCapitalize="none"
@@ -206,12 +207,12 @@ export default function SettingsScreen() {
               />
               <Pressable
                 style={{ padding: Spacing.two }}
-                onPress={() => setShowCurrentPassword(!showCurrentPassword)}
+                onPress={() => setShowCurrPassword(!showCurrPassword)}
                 accessibilityRole="button"
-                accessibilityLabel={showCurrentPassword ? "Hide password" : "Show password"}
+                accessibilityLabel={showCurrPassword ? "Hide password" : "Show password"}
               >
                 <Ionicons
-                  name={showCurrentPassword ? "eye-off-outline" : "eye-outline"}
+                  name={showCurrPassword ? "eye-off-outline" : "eye-outline"}
                   size={22}
                   color={theme.textSecondary}
                 />
@@ -240,6 +241,46 @@ export default function SettingsScreen() {
                 />
               </Pressable>
             </View>
+            <View style={[ styles.passwordInputContainer, { borderColor: theme.backgroundSelected },]}>
+              <TextInput style={[styles.passwordInput, { color: theme.text, flex: 1 }]}
+              placeholder="Confirm New Password"
+              placeholderTextColor={theme.textSecondary}
+              secureTextEntry={!showConfPassword}
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              autoCapitalize="none"
+              />
+              <Pressable onPress={() => setShowConfPassword(!showConfPassword)}
+              accessibilityRole="button"
+              accessibilityLabel={showConfPassword ? "Hide confirm password" : "Show confirm password"}
+              style={{ padding: Spacing.two }}
+              >
+                <Ionicons
+                  name={showConfPassword ? "eye-off-outline" : "eye-outline"}
+                  size={22}
+                  color={theme.textSecondary}
+                />
+              </Pressable>
+            </View>
+            <Pressable 
+              style={styles.changePassButton}
+              onPress={() => {
+                if (!currentPassword || !newPassword || !confirmPassword) {
+                  Alert.alert("Error", "Type in all fields.");
+                  return;
+                }
+                if (newPassword !== confirmPassword) {
+                  Alert.alert("Error", "New and confirmation passwords do not match.")
+                }
+                Alert.alert(
+                  "Notice","Password has been successfuly changed."
+                );
+              }}
+            >
+              <Text style={styles.changePassButtonText}>
+                Change Password
+              </Text>
+            </Pressable>
           </View>
         )}
       </View>
@@ -310,4 +351,16 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: Spacing.three,
   },
+  changePassButton: {
+    backgroundColor: "#607D8B",
+    padding: Spacing.three,
+    borderRadius: 8,
+    alignItems: "center",
+    marginTop: Spacing.two,
+  },
+  changePassButtonText: {
+    color: "white",
+    fontSize: 16,
+    fontWeight: "600"
+  }
 });
