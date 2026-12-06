@@ -36,6 +36,16 @@ export default function SettingsScreen() {
   const [newPassFocused, setNewPassFocused] = useState(false);
   const [confPassFocused, setConfPassFocused] = useState(false);
 
+  // marketplace
+  const [sortBy, setSortBy] = useState("Newest first");
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortOptions = [
+    "Newest first",
+    "Oldest first",
+    "Price: Low to high",
+    "Price: High to low",
+  ];
+
   const showError = (title: string, message: string) => {
     if (Platform.OS === 'web') {
       window.alert(`${title}: ${message}`);
@@ -299,6 +309,59 @@ export default function SettingsScreen() {
           </View>
         )}
       </View>
+      <View style={[
+        styles.sections,
+        {
+          backgroundColor: theme.backgroundElement,
+          borderColor: theme.backgroundSelected,
+        },
+      ]}
+      >
+        <View style={styles.sectionHeading}>
+          <Ionicons
+            name="storefront-outline"
+            size={22}
+            color={theme.text}
+          />
+          <Text style={[styles.sectionName, { color: theme.text }]}>
+            Marketplace
+          </Text>
+        </View>
+        <Text style={[styles.rowTitle, { color: theme.text }]}>
+          Default listing sort
+        </Text>
+        <Pressable
+          style={[styles.dropdown, { borderColor: theme.backgroundSelected },]}
+          onPress={() => setSortOpen(!sortOpen)}
+        >
+          <Text style={{ color: theme.text }}>{sortBy}</Text>
+          <Ionicons
+            name={sortOpen ? "chevron-up" : "chevron-down"}
+            size={18}
+            color={theme.text}
+          />
+        </Pressable>
+        {sortOpen && (
+          <View style={[
+            styles.dropdownOptions,
+            { borderColor: theme.backgroundSelected },
+          ]}
+          >
+            {sortOptions.map((option) => (
+              <Pressable
+                key={option}
+                style={styles.option}
+                onPress={() => {
+                  setSortBy(option);
+                  setSortOpen(false);
+                }}
+              >
+                <Text style={{ color: theme.text }}>{option}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+      </View>
     </ScrollView>
   );
 }
@@ -377,5 +440,21 @@ const styles = StyleSheet.create({
     color: "white",
     fontSize: 16,
     fontWeight: "600"
-  }
+  },
+  dropdown: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: Spacing.three,
+  },
+  dropdownOptions: {
+    borderWidth: 1,
+    borderRadius: 8,
+    overflow: "hidden",
+  },
+  option: {
+    padding: Spacing.three,
+  },
 });
