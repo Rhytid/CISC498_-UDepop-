@@ -36,6 +36,13 @@ export default function SettingsScreen() {
   const [newPassFocused, setNewPassFocused] = useState(false);
   const [confPassFocused, setConfPassFocused] = useState(false);
 
+  const showError = (title: string, message: string) => {
+    if (Platform.OS === 'web') {
+      window.alert(`${title}: ${message}`);
+    } else {
+      Alert.alert(title, message);
+    }
+  }
   return (
     <ScrollView
       style={{ backgroundColor: theme.background }}
@@ -275,15 +282,14 @@ export default function SettingsScreen() {
               style={styles.changePassButton}
               onPress={() => {
                 if (!currentPassword || !newPassword || !confirmPassword) {
-                  Alert.alert("Error", "Type in all fields.");
+                  showError("Error", "Type in all fields.");
                   return;
                 }
                 if (newPassword !== confirmPassword) {
-                  Alert.alert("Error", "New and confirmation passwords do not match.")
+                  showError("Error", "New and confirmation passwords do not match.")
+                  return;
                 }
-                Alert.alert(
-                  "Notice","Password has been successfuly changed."
-                );
+                showError("Notice","Password has been successfuly changed.");
               }}
             >
               <Text style={styles.changePassButtonText}>
