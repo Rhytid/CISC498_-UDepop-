@@ -2,7 +2,7 @@
 // Currently lets the user change the theme used across marketplace screens.
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
@@ -32,7 +32,9 @@ export default function SettingsScreen() {
   const [showCurrPassword, setShowCurrPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfPassword, setShowConfPassword] = useState(false);
-  const [passwordFocused, setPasswordFocused] = useState(false);
+  const [currPassFocused, setCurrPassFocused] = useState(false);
+  const [newPassFocused, setNewPassFocused] = useState(false);
+  const [confPassFocused, setConfPassFocused] = useState(false);
 
   return (
     <ScrollView
@@ -193,17 +195,18 @@ export default function SettingsScreen() {
         </Pressable>
         {passwordEdit && (
           <View style={styles.passwordField}>
-            <View style={[styles.passwordInputContainer, { borderColor: passwordFocused ? "#607D8B" : theme.backgroundSelected }, ]}>
+            <View style={[styles.passwordInputContainer, { borderColor: currPassFocused ? "#607D8B" : theme.backgroundSelected }, ]}>
               <TextInput
-                style={[styles.passwordInput, { color: theme.text, flex: 1, borderWidth: 0, }]}
+                style={[styles.passwordInput, { color: theme.text, flex: 1, borderWidth: 0, outlineWidth: 0,}, 
+                  Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {},]}
                 placeholder="Current Password"
                 placeholderTextColor={theme.textSecondary}
                 secureTextEntry={!showCurrPassword}
                 value={currentPassword}
                 onChangeText={setCurrentPassword}
                 autoCapitalize="none"
-                onFocus={() => setPasswordFocused(true)}
-                onBlur={() => setPasswordFocused(false)}
+                onFocus={() => setCurrPassFocused(true)}
+                onBlur={() => setCurrPassFocused(false)}
               />
               <Pressable
                 style={{ padding: Spacing.two }}
@@ -218,15 +221,18 @@ export default function SettingsScreen() {
                 />
               </Pressable>
             </View>
-            <View style={[ styles.passwordInputContainer, { borderColor: theme.backgroundSelected },]}>
+            <View style={[ styles.passwordInputContainer, { borderColor: newPassFocused ? "#607D8B" : theme.backgroundSelected },]}>
               <TextInput
-                style={[styles.passwordInput, { color: theme.text, flex: 1 }]}
+                style={[styles.passwordInput, { color: theme.text, flex: 1, borderWidth: 0, outlineWidth: 0,},
+                  Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {},]}
                 placeholder="New Password"
                 placeholderTextColor={theme.textSecondary}
                 secureTextEntry={!showNewPassword}
                 value={newPassword}
                 onChangeText={setNewPassword}
                 autoCapitalize="none"
+                onFocus={() => setNewPassFocused(true)}
+                onBlur={() => setNewPassFocused(false)}
               />
               <Pressable
                 onPress={() => setShowNewPassword(!showNewPassword)}
@@ -241,14 +247,17 @@ export default function SettingsScreen() {
                 />
               </Pressable>
             </View>
-            <View style={[ styles.passwordInputContainer, { borderColor: theme.backgroundSelected },]}>
-              <TextInput style={[styles.passwordInput, { color: theme.text, flex: 1 }]}
+            <View style={[ styles.passwordInputContainer, { borderColor: confPassFocused ? "#607D8B" : theme.backgroundSelected },]}>
+              <TextInput style={[styles.passwordInput, { color: theme.text, flex: 1, borderWidth: 0, outlineWidth: 0,},
+                Platform.OS === "web" ? ({ outlineStyle: "none" } as any) : {},]}
               placeholder="Confirm New Password"
               placeholderTextColor={theme.textSecondary}
               secureTextEntry={!showConfPassword}
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               autoCapitalize="none"
+              onFocus={() => setConfPassFocused(true)}
+              onBlur={() => setConfPassFocused(false)}
               />
               <Pressable onPress={() => setShowConfPassword(!showConfPassword)}
               accessibilityRole="button"
