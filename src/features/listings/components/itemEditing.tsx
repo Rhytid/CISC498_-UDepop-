@@ -8,14 +8,18 @@ import { Id } from "@convex/_generated/dataModel";
 
 export default function EditListingButton({
   listingId,
+  replace = false,
 }: {
   listingId: Id<"listings">;
+  replace?: boolean;
 }) {
   const onPress = () => {
-    router.push({
+    const destination = {
       pathname: "/listing-editor",
       params: { listingId },
-    });
+    } as const;
+    if (replace) router.replace(destination);
+    else router.push(destination);
   };
 
   return (
@@ -29,7 +33,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     width: "30%",
-    backgroundColor: "#fff",
     borderRadius: 10,
   },
 });

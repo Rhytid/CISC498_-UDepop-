@@ -3,24 +3,34 @@
  * Shared theme hooks and screens consume these values for consistent light/dark styling.
  */
 
-import '@/global.css';
+import "@/global.css";
 
-import { Platform } from 'react-native';
+import { Platform } from "react-native";
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    primary: "#077B83",
+    secondary: "#54DAE4",
+    accent: "#E47E17",
+    accentDark: "#D9624C",
+    text: "#081716",
+    textLight: "#E6F9F8",
+    background: "#FAE9DD",
+    backgroundElement: "#FAD2BC",
+    textSecondary: "#4A5554",
+    backgroundSelected: "#F5C0A3",
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    primary: "#4E1A6A",
+    secondary: "#585C8D",
+    accent: "#F6BB9D",
+    accentDark: "#D94B3A",
+    text: "#F5EDE8",
+    textLight: "#E6F9F8",
+    background: "#100D13",
+    backgroundElement: "#2A211D",
+    textSecondary: "#4A5554",
+    backgroundSelected: "#F5C0A3",
   },
 } as const;
 
@@ -29,25 +39,25 @@ export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 export const Fonts = Platform.select({
   ios: {
     /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
+    sans: "system-ui",
     /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
+    serif: "ui-serif",
     /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
+    rounded: "ui-rounded",
     /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
+    mono: "ui-monospace",
   },
   default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
+    sans: "normal",
+    serif: "serif",
+    rounded: "normal",
+    mono: "monospace",
   },
   web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
+    sans: "var(--font-display)",
+    serif: "var(--font-serif)",
+    rounded: "var(--font-rounded)",
+    mono: "var(--font-mono)",
   },
 });
 

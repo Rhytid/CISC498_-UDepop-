@@ -36,6 +36,9 @@ export default defineSchema({
     // Soft-delete marker used by markSold (keeps sold items out of `list`).
     sold: v.boolean(),
 
+    //Replace this with the actual call
+    followingOnly: v.optional(v.any()),
+
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -66,7 +69,10 @@ export default defineSchema({
     unreadCountA: v.optional(v.number()),
     unreadCountB: v.optional(v.number()),
 
-    archived: v.boolean(),
+    // Existing deployments may still have per-participant archive flags.
+    archived: v.optional(v.boolean()),
+    archivedbyA: v.optional(v.boolean()),
+    archivedbyB: v.optional(v.boolean()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -80,7 +86,9 @@ export default defineSchema({
     body: v.string(),
     timestamp: v.number(),
     read: v.boolean(),
-    messageType: v.string(), // "text" | "image" | "system"
+    messageType: v.string(),
+    linkLabel: v.optional(v.string()),
+    linkPath: v.optional(v.string()), // "text" | "image" | "system"
   }).index("by_conversation_timestamp", ["conversationId", "timestamp"]),
 
   reviews: defineTable({
@@ -97,13 +105,29 @@ export default defineSchema({
     .index("by_rater", ["raterId"])
     .index("by_rater_ratee_listing", ["raterId", "rateeId", "listingId"]),
 
+  follows: defineTable({
+    followerId: v.id("users"),
+    followingId: v.id("users"),
+    createdAt: v.number(),
+  })
+    .index("by_follower", ["followerId"])
+    .index("by_following", ["followingId"])
+    .index("by_pair", ["followerId", "followingId"]),
+
   notifications: defineTable({
     userId: v.id("users"), // recipient
-    type: v.string(), // "message" | "review" | "sold"
+    actorId: v.optional(v.id("users")),
+    type: v.string(), // "message" | "review" | "price_drop" | "sold" | "follow" | "NEW_LISTING"
     body: v.string(),
+    snippet: v.optional(v.string()),
     listingId: v.optional(v.id("listings")),
     conversationId: v.optional(v.id("conversations")),
+    entityId: v.optional(v.string()),
+    targetPath: v.optional(v.string()),
     read: v.boolean(),
+    readAt: v.optional(v.number()),
     createdAt: v.number(),
-  }).index("by_user_createdAt", ["userId", "createdAt"]),
+  })
+    .index("by_user_createdAt", ["userId", "createdAt"])
+    .index("by_user_read_createdAt", ["userId", "read", "createdAt"]),
 });

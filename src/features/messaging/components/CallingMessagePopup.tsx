@@ -14,21 +14,25 @@ export default function MessageButton({
   listingId,
   children,
   style,
+  replace = false,
 }: {
   listingId: Id<"listings">;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
+  replace?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Start a message to the seller"
-      onPress={() =>
-        router.push({
+      onPress={() => {
+        const destination = {
           pathname: "/messages",
           params: { listingId, conversationId: undefined },
-        })
-      }
+        } as const;
+        if (replace) router.replace(destination);
+        else router.push(destination);
+      }}
       style={style}
     >
       {children ?? <Ionicons name="chatbubble-outline" size={40} />}

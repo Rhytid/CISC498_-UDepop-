@@ -92,12 +92,13 @@ describe("conversations", () => {
     });
 
     await asBuyer.mutation(api.conversations.archive, { id });
-    expect((await asBuyer.query(api.conversations.get, { id }))?.archived).toBe(
-      true,
-    );
+    expect(
+      (await asBuyer.query(api.conversations.get, { id }))?.archivedForMe,
+    ).toBe(true);
+
     await asBuyer.mutation(api.conversations.unarchive, { id });
-    expect((await asBuyer.query(api.conversations.get, { id }))?.archived).toBe(
-      false,
-    );
+    expect(
+      (await asBuyer.query(api.conversations.get, { id }))?.archivedForMe,
+    ).toBe(false);
   });
 });

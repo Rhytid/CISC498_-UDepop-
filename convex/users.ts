@@ -85,6 +85,7 @@ export const search = query({
   args: {
     query: v.string(),
     limit: v.optional(v.number()),
+    followingOnly: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const query = args.query.trim();
@@ -92,27 +93,59 @@ export const search = query({
       return [];
     }
     const limit = args.limit ?? 20;
+    const followingOnly = args.followingOnly ?? false;
+    const me = followingOnly ? await getCurrentUser(ctx) : null;
+    if (followingOnly && me === null) return [];
+    const followedIds = followingOnly
+      ? new Set(
+          (await ctx.db
+            .query("follows")
+            .withIndex("by_follower", (q) => q.eq("followerId", me!._id))
+            .collect()
+          ).map((follow) => follow.followingId),
+        )
+      : null;
 
     const [byUsername, byFirstName, byLastName] = await Promise.all([
-      ctx.db
-        .query("users")
-        .withSearchIndex("search_username", (q) => q.search("username", query))
-        .take(limit),
-      ctx.db
-        .query("users")
-        .withSearchIndex("search_firstName", (q) =>
-          q.search("firstName", query),
-        )
-        .take(limit),
-      ctx.db
-        .query("users")
-        .withSearchIndex("search_lastName", (q) => q.search("lastName", query))
-        .take(limit),
+      followingOnly
+        ? ctx.db
+            .query("users")
+            .withSearchIndex("search_username", (q) => q.search("username", query))
+            .collect()
+        : ctx.db
+            .query("users")
+            .withSearchIndex("search_username", (q) => q.search("username", query))
+            .take(limit),
+      followingOnly
+        ? ctx.db
+            .query("users")
+            .withSearchIndex("search_firstName", (q) =>
+              q.search("firstName", query),
+            )
+            .collect()
+        : ctx.db
+            .query("users")
+            .withSearchIndex("search_firstName", (q) =>
+              q.search("firstName", query),
+            )
+            .take(limit),
+      followingOnly
+        ? ctx.db
+            .query("users")
+            .withSearchIndex("search_lastName", (q) => q.search("lastName", query))
+            .collect()
+        : ctx.db
+            .query("users")
+            .withSearchIndex("search_lastName", (q) => q.search("lastName", query))
+            .take(limit),
     ]);
 
     const seen = new Set<string>();
     const results = [];
     for (const user of [...byUsername, ...byFirstName, ...byLastName]) {
+      if (followedIds && !followedIds.has(user._id)) {
+        continue;
+      }
       if (seen.has(user._id)) {
         continue;
       }
@@ -137,11 +170,13 @@ export const listAll = query({
         v.literal("listings"),
       ),
     ),
+    followingOnly: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const sortBy = args.sortBy ?? "username";
+    const followingOnly = args.followingOnly ?? false;
 
-    if (sortBy === "username") {
+    if (sortBy === "username" && !followingOnly) {
       const results = await ctx.db
         .query("users")
         .withIndex("by_username")
@@ -159,7 +194,27 @@ export const listAll = query({
       };
     }
 
-    const users = await ctx.db.query("users").collect();
+    let users;
+    if (followingOnly) {
+      const me = await getCurrentUser(ctx);
+      if (me === null) {
+        return {
+          page: [],
+          isDone: true,
+          continueCursor: "0",
+        };
+      }
+      const follows = await ctx.db
+        .query("follows")
+        .withIndex("by_follower", (q) => q.eq("followerId", me._id))
+        .collect();
+      const followedUsers = await Promise.all(
+        follows.map((follow) => ctx.db.get(follow.followingId)),
+      );
+      users = followedUsers.filter((user) => user !== null);
+    } else {
+      users = await ctx.db.query("users").collect();
+    }
     const sortValues = new Map<string, number>();
 
     if (sortBy === "reviews") {

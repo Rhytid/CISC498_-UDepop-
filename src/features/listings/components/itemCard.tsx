@@ -1,22 +1,29 @@
-// Marketplace listing card with photo, seller messaging, and owner actions.
-// Used by listing feeds and profile pages to expose common listing interactions.
-import EditListingButton from "@/features/listings/components/itemEditing";
-import MessageButton from "@/features/messaging/components/CallingMessagePopup";
-import PhotoRow from "@/shared/ui/photoRow";
+// Marketplace listing card with a photo gallery, seller details, and listing actions.
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useMutation, useQuery } from "convex/react";
+import { useRouter, type Href } from "expo-router";
+import React, { useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
+import { api } from "@convex/_generated/api";
+import type { Doc, Id } from "@convex/_generated/dataModel";
 import { BookmarkToggleButton } from "@/features/bookmarks/components/bookmark-toggle-button";
-import Animated, {
-  FadeOut,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
-import { Doc, Id } from "@convex/_generated/dataModel";
+import MessageButton from "@/features/messaging/components/CallingMessagePopup";
+import { cacheListingPreview } from "@/features/listings/listing-preview-cache";
+import PhotoRow from "@/shared/ui/photoRow";
+import { useTheme } from "@/shared/hooks/use-theme";
 
 export interface ItemCardProps {
   listing: Doc<"listings">;
+  cardWidth?: number;
   currentUserId?: Doc<"users">["_id"];
   onMessageSeller?: (sellerId: Id<"users">) => void;
   onEditListing?: (listingId: Id<"listings">) => void;
@@ -29,173 +36,195 @@ export interface ItemCardProps {
 
 export default function ItemCard({
   listing,
+  cardWidth,
   currentUserId,
   onMessageSeller,
   onEditListing,
   onDeleteListing,
   onSellListing,
 }: ItemCardProps) {
-  const [expanded, setExpanded] = React.useState(false);
-  const hoverAnim = useSharedValue<number>(0);
-  const expandAnim = useSharedValue<number>(300);
-  const animatedCard = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateY: hoverAnim.value }],
-      height: expandAnim.value,
+  const theme = useTheme();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const seller = useQuery(api.users.getById, { userId: listing.ownerId });
+  const markSoldMutation = useMutation(api.listings.markSold);
+  const removeListingMutation = useMutation(api.listings.remove);
+  const imageIds = useMemo(() => {
+    const ids = listing.photos.filter((value) => !/^https?:\/\//i.test(value));
+    const picture = seller?.profilePicture;
+    if (picture && !/^https?:\/\//i.test(picture) && !ids.includes(picture)) ids.push(picture);
+    return ids;
+  }, [listing.photos, seller?.profilePicture]);
+  const imageUrls = useQuery(
+    api.storage.getUrls,
+    imageIds.length ? { storageIds: imageIds as Id<"_storage">[] } : "skip",
+  );
+  const sellerPicture = seller?.profilePicture
+    ? /^https?:\/\//i.test(seller.profilePicture)
+      ? seller.profilePicture
+      : imageUrls?.[seller.profilePicture]
+    : null;
+  const isOwner = currentUserId === listing.ownerId;
+
+  const openListing = () => {
+    cacheListingPreview(listing);
+    router.push(`/listing/${listing._id}` as Href);
+  };
+
+  const markSold = async () => {
+    if (busy) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      const result = onSellListing
+        ? await onSellListing(listing._id, true)
+        : await markSoldMutation({ id: listing._id, sold: true });
+      if (result === false) setActionError("Could not mark this listing as sold.");
+      else router.push({ pathname: "/selectuserreview", params: { listingId: listing._id } } as Href);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Could not mark this listing as sold.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteListing = () => {
+    const confirm = async () => {
+      if (busy) return;
+      setBusy(true);
+      setActionError(null);
+      try {
+        await (onDeleteListing
+          ? onDeleteListing(listing._id)
+          : removeListingMutation({ id: listing._id }));
+      } catch (error) {
+        setActionError(error instanceof Error ? error.message : "Could not delete this listing.");
+      } finally {
+        setBusy(false);
+      }
     };
-  });
-
-  const handleHoverIn = () => {
-    hoverAnim.value = withTiming(-10, { duration: 200 });
+    if (typeof window !== "undefined" && typeof window.confirm === "function") {
+      if (window.confirm(`Delete “${listing.title}”? This cannot be undone.`)) void confirm();
+    } else {
+      Alert.alert("Delete listing?", "This cannot be undone.", [
+        { text: "Cancel", style: "cancel" },
+        { text: "Delete", style: "destructive", onPress: () => void confirm() },
+      ]);
+    }
   };
 
-  const handleHoverOut = () => {
-    hoverAnim.value = withTiming(0, { duration: 200 });
-  };
-
-  const handlePress = () => {
-    expanded
-      ? (expandAnim.value = withTiming(300, { duration: 300 }))
-      : (expandAnim.value = withTiming(500, { duration: 300 }));
-    setExpanded(!expanded);
-  };
-
-  const isOwner =
-    currentUserId !== undefined && listing.ownerId === currentUserId;
+  const username = seller?.username ? `@${seller.username.replace(/^@/, "")}` : "Seller";
+  const title = listing.title;
 
   return (
-    <Pressable
-      style={styles.cardWrapper}
-      onHoverIn={handleHoverIn}
-      onHoverOut={handleHoverOut}
-    >
-      {
-        <Animated.View style={[styles.card, animatedCard]}>
-          <Pressable onPress={handlePress}>
-            <PhotoRow photos={listing.photos as string[] | undefined} />
-            <Text style={styles.name}>
-              {listing.title}
-              {listing.sold && <Text style={{ color: "red" }}> (Sold)</Text>}
-            </Text>
-            <Text style={styles.price}>${listing.price.toFixed(2)}</Text>
+    <View style={[styles.card, { width: cardWidth ?? 340, backgroundColor: theme.backgroundElement, borderColor: theme.text }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`View ${title}`}
+        onPress={openListing}
+        style={({ pressed }) => [styles.mainContent, pressed && styles.pressed]}
+      >
+        <PhotoRow photos={listing.photos} height={Math.max(180, Math.min(260, (cardWidth ?? 340) * 0.62))} />
+        <View style={styles.titleRow}>
+          <Text numberOfLines={2} style={[styles.title, { color: theme.text }]}>
+            {title}{listing.sold ? <Text style={styles.sold}> (Sold)</Text> : null}
+          </Text>
+          <Text style={[styles.price, { color: theme.text }]}>${listing.price.toFixed(2)}</Text>
+        </View>
+        <Text numberOfLines={3} style={[styles.description, { color: theme.text }]}>{listing.description}</Text>
+      </Pressable>
+
+      {!!listing.tags.length && (
+        <View style={styles.tags}>
+          {listing.tags.slice(0, 5).map((tag, index) => (
+            <View key={`${tag}-${index}`} style={[styles.tag, { backgroundColor: theme.background }]}>
+              <Text numberOfLines={1} style={[styles.tagText, { color: theme.text }]}>#{tag.replace(/^#/, "")}</Text>
+            </View>
+          ))}
+          {listing.tags.length > 5 && <View style={[styles.tag, { backgroundColor: theme.background }]}><Text style={[styles.tagText, { color: theme.text }]}>…</Text></View>}
+        </View>
+      )}
+
+      <View style={styles.sellerRow}>
+        {sellerPicture ? (
+          <Image source={{ uri: sellerPicture }} style={styles.avatar} />
+        ) : seller === undefined ? (
+          <View style={[styles.avatar, styles.avatarPlaceholder]}><ActivityIndicator size="small" /></View>
+        ) : (
+          <View style={[styles.avatar, styles.avatarPlaceholder]}><Ionicons name="person" size={21} color={theme.text} /></View>
+        )}
+        <Pressable accessibilityRole="button" onPress={openListing} style={styles.sellerNameButton}>
+          <Text numberOfLines={1} style={[styles.sellerName, { color: theme.text }]}>{username}</Text>
+        </Pressable>
+        <BookmarkToggleButton listingId={listing._id} />
+      </View>
+
+      <View style={[styles.divider, { backgroundColor: theme.primary }]} />
+      {isOwner ? (
+        <View style={styles.actions}>
+          <ActionButton label="Mark As Sold" icon="checkmark-circle-outline" onPress={() => void markSold()} disabled={busy || listing.sold} theme={theme} />
+          <ActionButton label="Edit Listing" icon="create-outline" onPress={() => onEditListing ? onEditListing(listing._id) : router.push({ pathname: "/listing-editor", params: { listingId: listing._id } } as Href)} theme={theme} />
+          <ActionButton label="Delete" icon="trash-outline" danger onPress={deleteListing} theme={theme} />
+        </View>
+      ) : (
+        onMessageSeller ? (
+          <Pressable accessibilityRole="button" onPress={() => onMessageSeller(listing.ownerId)} style={({ pressed }) => [styles.messageButton, { backgroundColor: theme.primary }, pressed && styles.pressed]}>
+            <Ionicons name="chatbubble-outline" size={18} color="#fff" />
+            <Text style={styles.messageText}>Message Seller</Text>
           </Pressable>
-          <BookmarkToggleButton
-            listingId={listing._id}
-            style={styles.bookmarkButton}
-          />
+        ) : (
+          <MessageButton listingId={listing._id} style={[styles.messageButton, { backgroundColor: theme.primary }]}>
+            <Ionicons name="chatbubble-outline" size={18} color="#fff" />
+            <Text style={styles.messageText}>Message Seller</Text>
+          </MessageButton>
+        )
+      )}
+      {actionError ? <Text accessibilityRole="alert" style={styles.error}>{actionError}</Text> : null}
+    </View>
+  );
+}
 
-          {expanded && (
-            <Animated.View style={{ flex: 1 }} exiting={FadeOut.duration(300)}>
-              <ScrollView
-                nestedScrollEnabled
-                showsVerticalScrollIndicator
-                contentContainerStyle={{ paddingBottom: 10 }}
-              >
-                <Text style={styles.listingMeta}>
-                  {listing.category} · Condition:{" "}
-                  {listing.condition?.trim() || "Not specified"}
-                </Text>
-                {listing.tags.length > 0 && (
-                  <Text style={{ fontStyle: "italic" }}>
-                    Tags: {listing.tags.join(", ")}
-                  </Text>
-                )}
-                <Text style={styles.description}>{listing.description}</Text>
-                <View
-                  style={{ flexDirection: "row", justifyContent: "center" }}
-                >
-                  {!isOwner && (
-                    <Pressable
-                      style={styles.button}
-                      onPress={() => {
-                        if (onMessageSeller) {
-                          onMessageSeller(listing.ownerId);
-                        }
-                      }}
-                    >
-                      <MessageButton listingId={listing._id}></MessageButton>
-                    </Pressable>
-                  )}
-                  {isOwner && <EditListingButton listingId={listing._id} />}
-                  {isOwner && (
-                    <Pressable
-                      style={styles.button}
-                      onPress={() => {
-                        if (onSellListing) {
-                          onSellListing(listing._id, !listing.sold);
-                        }
-                      }}
-                    ></Pressable>
-                  )}
-
-                  {isOwner && (
-                    <Pressable
-                      style={styles.button}
-                      onPress={() => {
-                        if (onDeleteListing) {
-                          onDeleteListing(listing._id);
-                        }
-                      }}
-                    >
-                      <Ionicons name="trash-outline" size={40} />
-                    </Pressable>
-                  )}
-                </View>
-              </ScrollView>
-            </Animated.View>
-          )}
-        </Animated.View>
-      }
+function ActionButton({ label, icon, onPress, disabled, danger, theme }: {
+  label: string;
+  icon: React.ComponentProps<typeof Ionicons>["name"];
+  onPress: () => void;
+  disabled?: boolean;
+  danger?: boolean;
+  theme: ReturnType<typeof useTheme>;
+}) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.actionButton, { backgroundColor: theme.primary }, disabled && styles.disabled, pressed && styles.pressed]}>
+      <Ionicons name={icon} size={17} color={danger ? "#9e3434" : "#fff"} />
+      <Text numberOfLines={1} style={[styles.actionText, danger && styles.dangerText]}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  cardWrapper: {
-    alignSelf: "flex-start",
-    borderRadius: 20,
-  },
-  card: {
-    position: "relative",
-    width: 300,
-    height: 300,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 20,
-    padding: 10,
-    margin: 10,
-    backgroundColor: "#ddd",
-  },
-  name: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginBottom: 5,
-  },
-  price: {
-    fontSize: 16,
-    marginBottom: 5,
-  },
-  bookmarkButton: {
-    position: "absolute",
-    top: 14,
-    right: 14,
-    zIndex: 2,
-  },
-  listingMeta: {
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  description: {
-    fontSize: 14,
-    padding: 10,
-    marginBottom: 10,
-  },
-  button: {
-    justifyContent: "center",
-    alignItems: "center",
-    width: "30%",
-    backgroundColor: "#fff",
-    borderRadius: 10,
-  },
+  card: { alignSelf: "flex-start", borderWidth: 1.5, borderRadius: 18, padding: 12, margin: 8, overflow: "hidden" },
+  mainContent: { gap: 8 },
+  titleRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginTop: 2 },
+  title: { flex: 1, fontSize: 19, lineHeight: 24, fontWeight: "600" },
+  price: { fontSize: 20, fontWeight: "800", paddingTop: 1 },
+  sold: { color: "#a33b35", fontWeight: "700" },
+  description: { minHeight: 44, fontSize: 14, lineHeight: 20 },
+  tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
+  tag: { maxWidth: "38%", borderRadius: 16, paddingHorizontal: 10, paddingVertical: 5 },
+  tagText: { fontSize: 12, fontWeight: "600" },
+  sellerRow: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: 10, marginTop: 8 },
+  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#e6e6e6" },
+  avatarPlaceholder: { alignItems: "center", justifyContent: "center" },
+  sellerNameButton: { flex: 1, minWidth: 0 },
+  sellerName: { fontSize: 16, fontWeight: "600" },
+  divider: { height: 2, opacity: 0.55, marginTop: 3, marginBottom: 10 },
+  messageButton: { minHeight: 46, borderRadius: 12, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8, paddingHorizontal: 12 },
+  messageText: { color: "#fff", fontSize: 15, fontWeight: "700" },
+  actions: { flexDirection: "row", gap: 7 },
+  actionButton: { flex: 1, minHeight: 44, borderRadius: 11, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, paddingHorizontal: 5 },
+  actionText: { color: "#fff", fontSize: 11, fontWeight: "700" },
+  dangerText: { color: "#9e3434" },
+  error: { color: "#a33b35", fontSize: 12, marginTop: 8 },
+  pressed: { opacity: 0.78 },
+  disabled: { opacity: 0.55 },
 });
