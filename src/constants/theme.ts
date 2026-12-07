@@ -21,16 +21,16 @@ export const Colors = {
     backgroundSelected: "#F5C0A3",
   },
   dark: {
-    primary: "#4E1A6A",
-    secondary: "#585C8D",
+    primary: "#022B2E",
+    secondary: "#5EA8AD",
     accent: "#F6BB9D",
-    accentDark: "#D94B3A",
+    accentDark: "#2E0C02",
     text: "#F5EDE8",
     textLight: "#E6F9F8",
-    background: "#100D13",
+    background: "#0c0b0a",
     backgroundElement: "#2A211D",
     textSecondary: "#4A5554",
-    backgroundSelected: "#F5C0A3",
+    backgroundSelected: "#472e24",
   },
 } as const;
 

@@ -169,6 +169,54 @@ export default function HomeScreen() {
 					/>
 				</View>
 			</View>
+			{/* End Banner & Search Code */}
+
+			{/* Category Buttons */}
+			<View style={styles.categoriesContainer}>
+				<Text style={[styles.categoriesTitle, { color: theme.text }]}>
+					Start Here:
+				</Text>
+
+				<View style={styles.categoryRow}>
+					{categories.map((category) => (
+						<Pressable
+							key={category.name}
+							style={{
+								...styles.categoryButton,
+								backgroundColor:
+									filteredYear === category.name
+										? theme.secondary
+										: theme.primary,
+							}}
+							onPress={() =>
+								setFilteredYear(
+									filteredYear === category.name
+										? ""
+										: category.name,
+								)
+							}
+						>
+							<MaterialCommunityIcons
+								name={category.icon}
+								size={32}
+								color="white"
+							/>
+							<Text style={styles.categoryText}>
+								{category.name}
+							</Text>
+						</Pressable>
+					))}
+				</View>
+			</View>
+			<View style={{ ...styles.categoriesContainer, marginTop: 10 }}
+				onLayout={(event) => {
+					listingsPos.current = event.nativeEvent.layout.y;
+				}}
+			>
+				<Text style={[styles.categoriesTitle, { color: theme.text }]}>
+					Listings:
+				</Text>
+			</View>
 			<View style={{ marginHorizontal: 16, marginTop: 12 }}>
 				{me === null ? (
 					<Text style={{ color: theme.textSecondary }}>
@@ -210,50 +258,6 @@ export default function HomeScreen() {
 						))}
 					</View>
 				) : null}
-			</View>
-			{/* End Banner & Search Code */}
-
-			{/* Category Buttons */}
-			<View style={styles.categoriesContainer}>
-				<Text style={styles.categoriesTitle}>Start Here:</Text>
-
-				<View style={styles.categoryRow}>
-					{categories.map((category) => (
-						<Pressable
-							key={category.name}
-							style={{
-								...styles.categoryButton,
-								backgroundColor:
-									filteredYear === category.name
-										? theme.secondary
-										: theme.primary,
-							}}
-							onPress={() =>
-								setFilteredYear(
-									filteredYear === category.name
-										? ""
-										: category.name,
-								)
-							}
-						>
-							<MaterialCommunityIcons
-								name={category.icon}
-								size={32}
-								color="white"
-							/>
-							<Text style={styles.categoryText}>
-								{category.name}
-							</Text>
-						</Pressable>
-					))}
-				</View>
-			</View>
-			<View
-				onLayout={(event) => {
-					listingsPos.current = event.nativeEvent.layout.y;
-				}}
-			>
-				<Text style={styles.bannerText}>Listings:</Text>
 			</View>
 			<View style={styles.itemContainer}>
 				{followingOnly && filteredListings.length === 0 ? (
@@ -358,7 +362,7 @@ const styles = StyleSheet.create({
 	},
 	categoriesContainer: {
 		width: "90%",
-		marginTop: 40,
+		marginTop: 10,
 	},
 	categoriesTitle: {
 		fontSize: 24,

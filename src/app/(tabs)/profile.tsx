@@ -180,14 +180,14 @@ export default function ProfileScreen() {
               onPress={() => setShowPopup(true)}
               style={({ pressed }) => [
                 styles.actionButton,
-                { backgroundColor: theme.backgroundElement, borderColor: theme.primary },
-                pressed && { backgroundColor: theme.primary },
+                { backgroundColor: theme.primary, borderColor: theme.primary },
+                pressed && { backgroundColor: theme.secondary },
               ]}
             >
               {({ pressed }) => (
                 <>
-                  <Ionicons name="add-circle-outline" size={22} color={pressed ? theme.textLight : theme.primary} />
-                  <Text style={[styles.actionText, { color: pressed ? theme.textLight : theme.primary }]}>Create New Listing</Text>
+                  <Ionicons name="add-circle-outline" size={22} color={pressed ? theme.text : theme.textLight} />
+                  <Text style={[styles.actionText, { color: pressed ? theme.text : theme.textLight }]}>Create New Listing</Text>
                 </>
               )}
             </Pressable>
@@ -196,14 +196,14 @@ export default function ProfileScreen() {
               onPress={() => router.push("/bookmarks")}
               style={({ pressed }) => [
                 styles.actionButton,
-                { backgroundColor: theme.backgroundElement, borderColor: theme.primary },
-                pressed && { backgroundColor: theme.primary },
+                { backgroundColor: theme.primary, borderColor: theme.primary },
+                pressed && { backgroundColor: theme.secondary },
               ]}
             >
               {({ pressed }) => (
                 <>
-                  <Ionicons name="bookmark-outline" size={21} color={pressed ? theme.textLight : theme.primary} />
-                  <Text style={[styles.actionText, { color: pressed ? theme.textLight : theme.primary }]}>Bookmarked</Text>
+                  <Ionicons name="bookmark-outline" size={21} color={pressed ? theme.text : theme.textLight} />
+                  <Text style={[styles.actionText, { color: pressed ? theme.text : theme.textLight }]}>Bookmarked</Text>
                 </>
               )}
             </Pressable>

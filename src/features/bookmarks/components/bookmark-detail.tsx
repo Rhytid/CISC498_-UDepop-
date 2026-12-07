@@ -133,10 +133,10 @@ export function BookmarkDetail({
                 style={[
                   styles.actionButton,
                   styles.messageButton,
-                  { backgroundColor: SIDEBAR_ACCENT },
+                  { backgroundColor: theme.primary },
                 ]}
               >
-                <Ionicons name="chatbubble-outline" size={18} color="#FFFFFF" />
+                <Ionicons name="chatbubble-outline" size={18} color={theme.textLight} />
                 <Text style={[styles.actionText, styles.messageText]}>
                   Message Seller
                 </Text>
