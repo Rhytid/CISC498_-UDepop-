@@ -299,7 +299,7 @@ export default function SettingsScreen() {
                   showError("Error", "New and confirmation passwords do not match.")
                   return;
                 }
-                showError("Notice","Password has been successfuly changed.");
+                showError("Notice","Password has been successfuly changed (No functionality yet).");
               }}
             >
               <Text style={styles.changePassButtonText}>
@@ -327,40 +327,53 @@ export default function SettingsScreen() {
             Marketplace
           </Text>
         </View>
-        <Text style={[styles.rowTitle, { color: theme.text }]}>
-          Default listing sort
-        </Text>
-        <Pressable
-          style={[styles.dropdown, { borderColor: theme.backgroundSelected },]}
-          onPress={() => setSortOpen(!sortOpen)}
-        >
-          <Text style={{ color: theme.text }}>{sortBy}</Text>
+        <View style={styles.row}>
           <Ionicons
-            name={sortOpen ? "chevron-up" : "chevron-down"}
-            size={18}
+            name="funnel-outline"
+            size={22}
             color={theme.text}
           />
-        </Pressable>
-        {sortOpen && (
-          <View style={[
-            styles.dropdownOptions,
-            { borderColor: theme.backgroundSelected },
-          ]}
-          >
-            {sortOptions.map((option) => (
-              <Pressable
-                key={option}
-                style={styles.option}
-                onPress={() => {
-                  setSortBy(option);
-                  setSortOpen(false);
-                }}
-              >
-                <Text style={{ color: theme.text }}>{option}</Text>
-              </Pressable>
-            ))}
+          <View style={styles.rowCopy}>
+            <Text style={[styles.rowTitle, { color: theme.text }]}>
+              Default listing sort
+            </Text>
+            <Text style={[styles.rowSubtitle, { color: theme.textSecondary }]}>
+              Set the sorting of listings
+            </Text>
           </View>
-        )}
+          <View style={styles.sortDropdownContainer}>
+            <Pressable style={[styles.sortDropdown, { borderColor: theme.backgroundSelected },]}
+              onPress={() => setSortOpen(!sortOpen)}
+            >
+              <Text style={{ color: theme.text }}>
+                {sortBy}
+              </Text>
+              <Ionicons
+                name={sortOpen ? "chevron-up" : "chevron-down"}
+                size={18}
+                color={theme.text}
+              />
+            </Pressable>
+            {sortOpen && (
+              <View style={[styles.sortDropdownOptions, { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected, },]}>
+                {sortOptions.map((option) => (
+                  <Pressable
+                    key={option}
+                    style={styles.option}
+                    onPress={() => {
+                      setSortBy(option);
+                      setSortOpen(false);
+                    }}
+                  >
+                    <Text style={{ color: theme.text }}>
+                      {option}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
+          </View>
+        </View>
       </View>
     </ScrollView>
   );
@@ -456,5 +469,31 @@ const styles = StyleSheet.create({
   },
   option: {
     padding: Spacing.three,
+  },
+  sortDropdown: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: Spacing.two,
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: Spacing.two,
+    minWidth: 160
+  },
+  sortDropdownContainer: {
+    width: 190,
+    position: "relative",
+    zIndex: 10,
+  },
+  sortDropdownOptions: {
+    position: "absolute",
+    top: "100%",
+    right: 0,
+    width: "100%",
+    marginTop: 4,
+    borderWidth: 1,
+    borderRadius: 8,
+    zIndex: 10,
+    elevation: 5,
   },
 });
