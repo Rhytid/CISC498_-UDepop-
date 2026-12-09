@@ -275,3 +275,21 @@ export const listAll = query({
     };
   },
 });
+
+export const updateDefaultListingSort = mutation({
+  args: {
+    sort: v.union(
+      v.literal("newest"),
+      v.literal("oldest"),
+      v.literal("priceLow"),
+      v.literal("priceHigh"),
+    ),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx);
+
+    await ctx.db.patch(user._id, {
+      defaultListingSort: args.sort,
+    });
+  },
+});
