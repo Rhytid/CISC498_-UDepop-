@@ -23,7 +23,11 @@ Alex Sohn (GitHub Username: Rhytid)
     - Made a deprecated version of the messaging system
 
 Kevin Pinkett (GitHub Username: kevin-pinkett):
-    - 
+    - Designed basic profile page architecture
+    - Designed basic item cards
+    - Designed light & dark mode color schemes
+    - Implemented following users
+    - Standardized styling across the application
 
 Miles Gaydos (GitHub Username: mdgaydosUD):
     - 
