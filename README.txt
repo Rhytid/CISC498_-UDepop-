@@ -7,3 +7,10 @@ Devon Weckherlen (GitHub Username: DevonWeck05):
     - Helped redesign profile tab, editing profile popup and creating listings popup
     - Adding photos to listings
     - Deploying website publicly to GitHub Pages using the Convex backend
+Maddox Florez (GitHub Username: mvddox):
+    - Created layout and functionality of the homepage.
+    - Created search and filtering functionality for listings.
+    - Designed the skeleton for the sidebar and tabs.
+    - Added user search, filtering, and viewing on the all-users page, along with styling it.
+    - Designed and worked on the settings page, adding various settings for users to toggle.
+    - Worked on overall website design and styling planning with Kevin
