@@ -1,13 +1,16 @@
 // App settings route for user-facing preferences.
 // Currently lets the user change the theme used across marketplace screens.
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
 import { useThemePreference } from "@/shared/hooks/theme-preference";
 import { useTheme } from "@/shared/hooks/use-theme";
+
+import { api } from "@convex/_generated/api";
+import { useMutation, useQuery } from "convex/react";
 
 export default function SettingsScreen() {
   const safeAreaInsets = useSafeAreaInsets();
@@ -44,7 +47,24 @@ export default function SettingsScreen() {
     "Oldest first",
     "Price: Low to high",
     "Price: High to low",
-  ];
+  ] as const;
+  const sortValues = {
+    "Newest first": "newest",
+    "Oldest first": "oldest",
+    "Price: Low to high": "priceLow",
+    "Price: High to low": "priceHigh",
+  } as const;
+  const sortLabels = {
+    newest: "Newest first",
+    oldest: "Oldest first",
+    priceLow: "Price: Low to high",
+    priceHigh: "Price: High to low",
+  } as const;
+  const updateDefaultListingSort = useMutation(
+    api.users.updateDefaultListingSort
+  );
+
+  const currentUser = useQuery(api.users.getMe);
 
   const showError = (title: string, message: string) => {
     if (Platform.OS === 'web') {
@@ -53,6 +73,12 @@ export default function SettingsScreen() {
       Alert.alert(title, message);
     }
   }
+  useEffect(() => {
+    if (currentUser) {
+      const savedSort = currentUser.defaultListingSort ?? "newest";
+      setSortBy(sortLabels[savedSort]);
+    }
+  }, [currentUser?.defaultListingSort]);
   return (
     <ScrollView
       style={{ backgroundColor: theme.background }}
@@ -360,9 +386,18 @@ export default function SettingsScreen() {
                   <Pressable
                     key={option}
                     style={styles.option}
-                    onPress={() => {
+                    onPress={async () => {
+                      const previousSort = sortBy;
                       setSortBy(option);
                       setSortOpen(false);
+                      try {
+                        await updateDefaultListingSort({
+                          sort: sortValues[option],
+                        });
+                      } catch (error) {
+                        setSortBy(previousSort);
+                        showError("Error", "Couldn't save sorting preference.")
+                      }
                     }}
                   >
                     <Text style={{ color: theme.text }}>
