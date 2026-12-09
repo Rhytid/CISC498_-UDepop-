@@ -15,6 +15,15 @@ export default defineSchema({
     bio: v.string(),
     location: v.string(),
     profilePicture: v.string(),
+
+    defaultListingSort: v.optional(
+      v.union(
+        v.literal("newest"),
+        v.literal("oldest"),
+        v.literal("priceLow"),
+        v.literal("priceHigh"),
+      )
+    ),
   })
     .index("by_username", ["username"])
     .searchIndex("search_username", { searchField: "username" })
