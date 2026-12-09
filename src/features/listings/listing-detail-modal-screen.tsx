@@ -21,6 +21,7 @@ import { BookmarkToggleButton } from "@/features/bookmarks/components/bookmark-t
 import { ListingDetailsContent } from "@/features/listings/components/listing-details-content";
 import { ListingImageGallery } from "@/features/listings/components/listing-image-gallery";
 import MessageButton from "@/features/messaging/components/CallingMessagePopup";
+import { ListingEditorModal } from "@/features/listings/listing-editor-screen";
 import { takeListingPreview } from "@/features/listings/listing-preview-cache";
 import { useTheme } from "@/shared/hooks/use-theme";
 
@@ -111,6 +112,7 @@ export default function ListingDetailModalScreen() {
   const removeListing = useMutation(api.listings.remove);
   const [followBusy, setFollowBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editingListing, setEditingListing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const dialogRef = useRef<View>(null);
@@ -310,6 +312,7 @@ export default function ListingDetailModalScreen() {
     ) : null;
 
   return (
+    <>
     <Modal
       visible
       transparent
@@ -434,29 +437,24 @@ export default function ListingDetailModalScreen() {
                       <Pressable
                         accessibilityRole="button"
                         accessibilityLabel="Edit listing"
-                        onPress={() =>
-                          router.replace({
-                            pathname: "/listing-editor",
-                            params: { listingId: listing._id },
-                          })
-                        }
+                        onPress={() => setEditingListing(true)}
                         style={[
                           styles.secondaryAction,
                           {
-                            borderColor: theme.backgroundElement,
-                            backgroundColor: theme.backgroundElement,
+                            borderColor: theme.primary,
+                            backgroundColor: theme.primary,
                           },
                         ]}
                       >
                         <Ionicons
                           name="create-outline"
                           size={18}
-                          color={theme.text}
+                          color={theme.textLight}
                         />
                         <Text
                           style={[
                             styles.actionText,
-                            { color: theme.text },
+                            { color: theme.textLight },
                           ]}
                         >
                           Edit
@@ -577,6 +575,12 @@ export default function ListingDetailModalScreen() {
         </View>
       </View>
     </Modal>
+    <ListingEditorModal
+      listingId={listing?._id ?? null}
+      visible={editingListing}
+      onClose={() => setEditingListing(false)}
+    />
+    </>
   );
 }
 

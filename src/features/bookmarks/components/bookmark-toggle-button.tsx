@@ -111,7 +111,7 @@ export function BookmarkToggleButton({
           <Ionicons
             name={isSaved ? "bookmark" : "bookmark-outline"}
             size={showLabel ? 18 : 20}
-            color={isSaved ? "#607D8B" : theme.text}
+            color={theme.text}
           />
         )}
         {showLabel && (
