@@ -96,6 +96,7 @@ export function BookmarkList({
             onPress={onBrowseListings}
             style={({ pressed }) => [
               styles.browseButton,
+              { backgroundColor: theme.primary },
               pressed && styles.pressed,
             ]}
           >

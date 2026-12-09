@@ -75,7 +75,7 @@ export function MessageList({
               style={[
                 styles.bubble,
                 outgoing
-                  ? { backgroundColor: SIDEBAR_ACCENT }
+                  ? { backgroundColor: theme.primary }
                   : {
                       backgroundColor: theme.backgroundElement,
                       borderColor: theme.backgroundSelected,
