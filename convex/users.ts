@@ -51,7 +51,7 @@ export const getPublicById = query ({
       firstName: user.firstName,
       lastName: user.lastName,
       bio: user.bio,
-      location: user.location,
+      location: user.showLocation === false ? "" : user.location,
       profilePicture: user.profilePicture,
     };
   },
@@ -240,7 +240,8 @@ export const listAll = query({
     }
 
     const sortedUsers = users
-      .map((user) => ({
+      .filter((user): user is NonNullable<typeof user> => user!=null)
+      .map ((user) => ({
         _id: user._id,
         username: user.username,
         pfp: user.profilePicture,
@@ -273,5 +274,36 @@ export const listAll = query({
       isDone: end >= sortedUsers.length,
       continueCursor: String(end),
     };
+  },
+});
+
+export const updateDefaultListingSort = mutation({
+  args: {
+    sort: v.union(
+      v.literal("newest"),
+      v.literal("oldest"),
+      v.literal("priceLow"),
+      v.literal("priceHigh"),
+    ),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx);
+
+    await ctx.db.patch(user._id, {
+      defaultListingSort: args.sort,
+    });
+  },
+});
+
+export const updateShowLocation = mutation({
+  args: {
+    showLocation: v.boolean(),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx);
+    
+    await ctx.db.patch(user._id, {
+      showLocation: args.showLocation,
+    });
   },
 });

@@ -3,6 +3,7 @@ import ItemCard from "@/features/listings/components/itemCard";
 import { Avatar } from "@/features/messaging/components/avatar";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { api } from "@convex/_generated/api";
+import type { Id } from "@convex/_generated/dataModel";
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery } from "convex/react";
 import { router, useLocalSearchParams } from "expo-router";
@@ -13,10 +14,9 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
+  useWindowDimensions,
 } from "react-native";
-import type { Id } from "@convex/_generated/dataModel";
 
 export default function AUserScreen() {
   const theme = useTheme();
@@ -130,7 +130,9 @@ export default function AUserScreen() {
               {user.location?.trim() ? (
                 <View style={styles.locationRow}>
                   <Ionicons name="location-outline" size={15} color={theme.primary} />
-                  <Text style={[styles.locationText, { color: theme.primary }]}>{user.location}</Text>
+                  {user.location ? (
+                    <Text style={[styles.locationText, { color: theme.primary }]}>{user.location}</Text>
+                  ) : null}
                 </View>
               ) : null}
             </View>

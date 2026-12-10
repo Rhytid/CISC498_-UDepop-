@@ -212,7 +212,7 @@ export const listBuyerCandidates = query({
     );
 
     return rows
-      .filter((r) => r !== null)
+      .filter((r): r is NonNullable<typeof r> => r !== null)
       .sort((a, b) => b.updatedAt - a.updatedAt);
   },
 });
