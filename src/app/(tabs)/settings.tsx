@@ -22,12 +22,17 @@ export default function SettingsScreen() {
   const { preference, toggleTheme } = useThemePreference();
   const isDark = preference === "dark";
 
+  const currentUser = useQuery(api.users.getMe);
+
   // notifications
   const [msgNoti, setMsgNoti] = useState(true);
   const [reviewNoti, setReviewNoti] = useState(true);
 
   // privacy
-  const [showLocation, setShowLocation] = useState(true);
+  const updateShowLocation = useMutation(
+    api.users.updateShowLocation
+  );
+  const showLocation = currentUser?.showLocation ?? true;
   const [passwordEdit, setPasswordEdit] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -63,8 +68,6 @@ export default function SettingsScreen() {
   const updateDefaultListingSort = useMutation(
     api.users.updateDefaultListingSort
   );
-
-  const currentUser = useQuery(api.users.getMe);
 
   const showError = (title: string, message: string) => {
     if (Platform.OS === 'web') {
@@ -209,7 +212,16 @@ export default function SettingsScreen() {
           </View>
           <Switch
             value={showLocation}
-            onValueChange={setShowLocation}
+            disabled={!currentUser}
+            onValueChange={async (value) => {
+              try {
+                await updateShowLocation({
+                  showLocation: value,
+                });
+              } catch (error) {
+                showError("Error", "Saving location preference failed.");
+              }
+            }}
             accessibilityLabel="Show my location"
           />
         </View>

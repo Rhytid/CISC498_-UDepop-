@@ -24,6 +24,8 @@ export default defineSchema({
         v.literal("priceHigh"),
       )
     ),
+
+    showLocation: v.optional(v.boolean()),
   })
     .index("by_username", ["username"])
     .searchIndex("search_username", { searchField: "username" })
