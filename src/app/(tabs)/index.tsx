@@ -62,6 +62,7 @@ export default function HomeScreen() {
 	const [followingOnly, setFollowingOnly] = useState(false);
 	const result = useQuery(api.listings.list, { followingOnly });
 	const theme = useTheme();
+	const currentUser = useQuery(api.users.getMe);
 
 	useEffect(() => {
 		const interval = setInterval(() => {
@@ -123,6 +124,19 @@ export default function HomeScreen() {
 			item.tags.some((tag) => tag.toLowerCase().includes(searchText));
 
 		return matchesYear && matchesSearch;
+	});
+	const sortedListings = [...filteredListings].sort((a, b) => {
+		const sort = currentUser?.defaultListingSort ?? "newest";
+		switch (sort) {
+			case "oldest":
+				return a._creationTime - b._creationTime;
+			case "priceLow":
+				return a.price - b.price;
+			case "priceHigh":
+				return b.price - a.price;
+			default:
+				return b._creationTime - a._creationTime;
+		}
 	});
 
 	return (
@@ -283,7 +297,7 @@ export default function HomeScreen() {
 						</Pressable>
 					</View>
 				) : (
-					filteredListings.map((item) => (
+					sortedListings.map((item) => (
 						<ItemCard
 							key={item._id}
 							listing={item}
